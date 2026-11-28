@@ -62,8 +62,6 @@ object MathUtils {
         return List(num) { i -> start + i * step }
     }
 
-    fun inToCM(inch: Double): Double = (inch * 2.54)
-
     /**
      * Rotates a 2D vector by a given heading angle.
      * @param x X component of the vector
@@ -105,3 +103,6 @@ object MathUtils {
         return x1 + (x2-x1) * t
     }
 }
+
+fun Double.toCM(): Double = this * 2.54
+fun Double.toInch(): Double = this / 2.54

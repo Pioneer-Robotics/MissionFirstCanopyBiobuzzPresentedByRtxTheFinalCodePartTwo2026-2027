@@ -1,30 +1,48 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
+import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.general.AllianceColor
-import org.firstinspires.ftc.teamcode.prism.Color
+import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.Toggle
 import org.firstinspires.ftc.teamcode.helpers.next
 import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode
+import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.ControlProfile
+import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.ControlProfile1
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.SoloControlProfile
-import org.firstinspires.ftc.teamcode.opmodes.teleop.drivers.TeleopDriver1
-import org.firstinspires.ftc.teamcode.opmodes.teleop.drivers.TeleopDriver2
+import org.firstinspires.ftc.teamcode.prism.Color
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
 @TeleOp(name = "Teleop")
-class Teleop : BaseOpMode(BotType.COMP_BOT) {
-    private lateinit var driver1: TeleopDriver1
-    private lateinit var driver2: TeleopDriver2
+class Teleop: BaseOpMode(BotType.COMP_BOT) {
     private val allianceToggle = Toggle(false)
     private var changedAllianceColor = false
+    private lateinit var controls: ControlProfile
 
-    private lateinit var controlProfile: SoloControlProfile
+    var drivePower = Constants.Drive.DEFAULT_POWER
+    var autoStop = false
+    var shooting = false
+    var prepShooting = false
+    var manualFlywheelVelocity = 2150.0
+    var manualTurretTarget = 0.0
+
+    var preShootTimeout = ElapsedTime()
+
+    // Toggles
+    val fieldCentricToggle = Toggle(true)
+    val flowerToggle = Toggle(false)
+    val flywheelToggle = Toggle(false)
+    val autoFlywheelToggle = Toggle(true)
+    val autoTrack = Toggle(true)
 
     override fun onInit() {
-        controlProfile = SoloControlProfile(gamepad1, gamepad2)
-        driver1 = TeleopDriver1(controlProfile, bot, this)
-        driver2 = TeleopDriver2(controlProfile, bot, this)
+        controls = SoloControlProfile(gamepad1, gamepad2)
     }
 
     override fun onInitLoop() {
@@ -48,51 +66,183 @@ class Teleop : BaseOpMode(BotType.COMP_BOT) {
 
     override fun onStart() {
         if (!changedAllianceColor) bot.allianceColor = Constants.TransferData.allianceColor
-        driver2.onStart()
     }
 
     override fun onLoop() {
-        // Update gamepad inputs
-        driver1.update()
-        driver2.update()
-
+        updateDrivePower()
+        updateFieldCentric()
+        drive()
+        updateAutoStop()
+        handleIntake()
         handleTransfer()
-        handleLED()
+        handleResetOdo()
+        handleFlowerRamp()
+        updateFlywheelToggles()
+        handleFlywheel()
+        updateTurretToggle()
+        handleTurret()
+        handleShoot()
 
         // Add telemetry data
         handleTelemetry()
     }
 
-    private fun handleTransfer(){
-        val transferPow = when {
-            driver2.stopTransfer and !driver1.reverseTransfer -> 0.0
-            driver1.reverseTransfer -> -Constants.Transfer.SHOOT_POWER
-            driver2.requestTransferOn -> Constants.Transfer.SHOOT_POWER
-            driver1.requestTransferOn and (bot.breakBeam?.state == false) -> Constants.Transfer.LOAD_POWER
-            else -> 0.0
+    private fun drive() {
+        var direction = Pose(controls.strafe.toDouble(), -controls.drive.toDouble())
+        if (fieldCentricToggle.state) {
+            var angle = atan2(direction.y, direction.x) - bot.pinpoint?.pose!!.theta
+            angle += when (bot.allianceColor) {
+                AllianceColor.BLUE -> PI/2
+                AllianceColor.RED -> -PI/2
+                AllianceColor.NEUTRAL -> 0.0
+            }
+            val mag = direction.getLength()
+            direction = Pose(mag * cos(angle), mag * sin(angle))
         }
-
-        bot.transfer?.setPower(transferPow)
+        bot.mecanumBase?.setDrivePower(
+            Pose(
+                vx = if (abs(direction.x) > 0.05) direction.x else 0.0,
+                vy = if (abs(direction.y) > 0.05) direction.y else 0.0,
+                omega = if (abs(controls.turn.toDouble()) > 0.05) controls.turn.toDouble() else 0.0,
+            ),
+            drivePower,
+            Constants.Drive.MAX_MOTOR_VELOCITY_TPS
+        )
     }
 
-    private  fun handleLED() {
-        if (bot.breakBeam?.state == true) {
-            bot.led?.setColor(Color.GREEN)
+    private fun updateDrivePower() {
+        if (controls.incDrivePower) {
+            drivePower += 0.1
+        }
+        if (controls.decDrivePower) {
+            drivePower -= 0.1
+        }
+        drivePower = drivePower.coerceIn(0.1, 1.0)
+    }
+
+    private fun updateFieldCentric() {
+        fieldCentricToggle.toggle(controls.toggleFieldCentric)
+    }
+
+    private fun updateAutoStop() {
+        if (bot.breakBeam?.justDetected == true) {
+            autoStop = true
+        }
+        if (controls.intakeReleased) {
+            autoStop = false
+        }
+    }
+
+    private fun handleIntake() {
+        val intakePower = when {
+            autoStop -> 0.0
+            controls.intake -> Constants.Intake.INTAKE_POWER
+            controls.reverseIntake -> Constants.Intake.REVERSE_POWER
+            controls.reverseAll -> Constants.Intake.REVERSE_POWER
+            else -> 0.0
+        }
+        bot.intake?.setPower(intakePower)
+    }
+
+    private fun handleTransfer() {
+        val transferPower = when {
+            shooting -> Constants.Transfer.SHOOT_POWER
+            prepShooting -> 0.0
+            autoStop -> 0.0
+            controls.intake -> Constants.Transfer.LOAD_POWER
+            controls.reverseAll -> Constants.Transfer.REVERSE_POWER
+            else -> 0.0
+        }
+        bot.transfer?.setPower(transferPower)
+    }
+
+    private fun handleResetOdo() {
+        if (controls.resetOdo) {
+            bot.pinpoint?.reset(Constants.Misc.RESET_POSE)
+        }
+    }
+
+    private fun handleFlowerRamp() {
+        flowerToggle.toggle(controls.flowerRamp)
+
+        if (flowerToggle.state) {
+            bot.flowerRamp?.down()
         } else {
-            bot.led?.setColor(Color.TRANSPARENT)
+            bot.flowerRamp?.up()
+        }
+    }
+
+    private fun updateFlywheelToggles() {
+        flywheelToggle.toggle(controls.toggleFlywheel)
+        autoFlywheelToggle.toggle(controls.toggleAutoFlywheel)
+    }
+
+    private fun handleFlywheel() {
+        if (flywheelToggle.state) {
+            bot.flywheel?.setPower(0.0)
+        } else {
+            if (autoFlywheelToggle.state) {
+                bot.flywheel?.shootAtHive(bot.pinpoint?.pose!!)
+            } else {
+                if (controls.incManFlywheel) {
+                    manualFlywheelVelocity += 50.0
+                } else if (controls.decManFlywheel) {
+                    manualFlywheelVelocity -= 50.0
+                }
+                bot.flywheel?.setVelocity(manualFlywheelVelocity)
+            }
+        }
+    }
+
+    private fun updateTurretToggle() {
+        autoTrack.toggle(controls.toggleAutoTrack)
+    }
+
+    private fun handleTurret() {
+        if (autoTrack.state) {
+            bot.turret?.aimAtHive(bot.pinpoint?.pose!!)
+        } else {
+            if (autoTrack.justChanged) {
+                manualTurretTarget = bot.turret?.getAngle() ?: 0.0
+            }
+            val change = controls.incManTrack - controls.decManTrack
+            manualTurretTarget += change * 3
+            bot.turret?.gotoAngle(manualTurretTarget)
+        }
+    }
+
+    private fun handleShoot() {
+        // Shoot was triggered
+        if (controls.shootTriggered) {
+            preShootTimeout.reset()
+        }
+
+        if (controls.shoot) {
+            bot.releaseServo?.open()
+
+            if (preShootTimeout.milliseconds() > Constants.Turret.RELEASE_TIME_TORQUE) {
+                shooting = true
+                prepShooting = false
+            } else {
+                prepShooting = true
+                shooting = false
+            }
+
+        } else {
+            bot.releaseServo?.close()
+            shooting = false
+            prepShooting = false
         }
     }
 
     private fun handleTelemetry() {
-        addTelemetryData("Drive Power", driver1.drivePower, Verbose.INFO)
+        addTelemetryData("Drive Power", drivePower, Verbose.INFO)
         addTelemetryData("Pose", bot.pinpoint!!.pose, Verbose.DEBUG)
         addTelemetryData("Flywheel Velocity", bot.flywheel?.getVelocity(), Verbose.INFO)
-        addTelemetryData("Flywheel On", driver2.flywheelOn.state, Verbose.INFO)
-        addTelemetryData("Breakbeam", bot.breakBeam?.state, Verbose.INFO)
+        addTelemetryData("Flywheel On", flywheelToggle.state, Verbose.INFO)
         addTelemetryData("Turret angle", bot.turret?.getAngle(), Verbose.INFO)
-        addTelemetryData("Turret change", controlProfile.incManTrack - controlProfile.decManTrack, Verbose.INFO)
 
-        addTelemetryData("Field Centric", driver1.fieldCentric, Verbose.INFO)
+        addTelemetryData("Field Centric", fieldCentricToggle.state, Verbose.INFO)
         addTelemetryData("Velocity", "vx: %.2f, vy: %.2f".format(bot.pinpoint?.pose?.vx, bot.pinpoint?.pose?.vy), Verbose.DEBUG)
         addTelemetryData("Voltage", bot.batteryMonitor?.voltage, Verbose.INFO)
         addTelemetryData("Current Draw (mA)", bot.hubPower?.getCurrentDraw(), Verbose.INFO)

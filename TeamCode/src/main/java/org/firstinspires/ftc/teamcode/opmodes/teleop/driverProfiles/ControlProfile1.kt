@@ -10,13 +10,13 @@ class ControlProfile1(private val gamepad1: Gamepad, private val gamepad2: Gamep
     override val strafe get() = gamepad1.left_stick_x
     override val turn get() = gamepad1.right_stick_x
 
-    override val incDrivePower get() = gamepad1.dpad_right
-    override val decDrivePower get() = gamepad1.dpad_left
+    override val incDrivePower get() = gamepad1.dpadRightWasPressed()
+    override val decDrivePower get() = gamepad1.dpadLeftWasPressed()
 
     override val toggleFieldCentric get() = gamepad1.touchpad
 
     override val intake get() = gamepad1.left_bumper
-    override val endAutoStopIntake get() = gamepad1.leftBumperWasReleased()
+    override val intakeReleased get() = gamepad1.leftBumperWasReleased()
     override val reverseAll get() = gamepad1.dpad_up
     override val reverseIntake get() = gamepad1.dpad_down
 

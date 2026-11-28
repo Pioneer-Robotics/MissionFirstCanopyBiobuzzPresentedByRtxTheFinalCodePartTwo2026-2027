@@ -64,7 +64,7 @@ class Pinpoint(
         val alpha = (omega - prevPose.omega) / chrono.dt
 
         prevPose = pose
-        pose = Pose(x, y, vx, vy, ax, ay, theta, omega, alpha)
+        pose = Pose(x, y, theta, vx, vy, omega, ax, ay, alpha)
 
         encoderXTicks = pinpoint.encoderX
         encoderYTicks = pinpoint.encoderY

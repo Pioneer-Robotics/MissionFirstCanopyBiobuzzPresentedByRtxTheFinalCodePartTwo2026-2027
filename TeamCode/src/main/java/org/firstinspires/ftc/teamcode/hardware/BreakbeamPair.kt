@@ -19,7 +19,9 @@ class BreakBeamPair(
 
     private var beam1WasBlocked = false
     private var beam2WasBlocked = false
+    var prevState = false
     var state = false
+    var justDetected = false
 
     private val sensorDelay = Constants.Transfer.BREAK_BEAM_TIME_MS
 
@@ -44,6 +46,9 @@ class BreakBeamPair(
 
         // If at least one beam has been broken for long enough, report a detection
         state = (beam1IsBlocked and (beam1Time.milliseconds() > sensorDelay)) or (beam2IsBlocked and (beam2Time.milliseconds() > sensorDelay))
+
+        justDetected = state != prevState and state
+        prevState = state
 
         beam1WasBlocked = !beam1.state
         beam2WasBlocked = !beam2.state

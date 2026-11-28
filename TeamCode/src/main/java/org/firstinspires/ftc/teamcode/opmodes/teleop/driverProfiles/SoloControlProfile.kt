@@ -16,7 +16,7 @@ class SoloControlProfile(private val gamepad1: Gamepad, private val gamepad2: Ga
     override val toggleFieldCentric get() = gamepad1.touchpad
 
     override val intake get() = gamepad1.left_bumper
-    override val endAutoStopIntake get() = gamepad1.leftBumperWasReleased()
+    override val intakeReleased get() = gamepad1.leftBumperWasReleased()
     override val reverseAll get() = gamepad1.dpad_up
     override val reverseIntake get() = gamepad1.dpad_down
 

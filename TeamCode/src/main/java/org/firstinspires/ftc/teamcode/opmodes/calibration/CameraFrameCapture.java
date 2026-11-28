@@ -112,6 +112,7 @@ public class CameraFrameCapture extends LinearOpMode
             telemetry.addLine(String.format(Locale.US, " > Resolution: %dx%d", RESOLUTION_WIDTH, RESOLUTION_HEIGHT));
             telemetry.addLine(" > Press X (or Square) to capture a frame");
             telemetry.addData(" > Camera Status", portal.getCameraState());
+            telemetry.addLine("Hello, World!");
 
             if (capReqTime != 0)
             {

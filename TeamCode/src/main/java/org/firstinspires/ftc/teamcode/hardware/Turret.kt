@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.helpers.MathUtils
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import kotlin.math.PI
 import kotlin.math.atan2
+import org.firstinspires.ftc.teamcode.Constants.Turret as T
 
 class Turret(
     private val hardwareMap: HardwareMap,
@@ -16,9 +17,6 @@ class Turret(
 ) : HardwareComponent {
 
     private lateinit var servoPair: CRServoPair
-
-    val T = Constants.Turret
-
     private val minAngleDeg = T.MIN_ANGLE_DEG
     private val maxAngleDeg = T.MAX_ANGLE_DEG
 
@@ -44,18 +42,18 @@ class Turret(
         val dy = goalPose.y - robotPose.y
 
         val turretAngle = (atan2(dy, dx) - robotPose.theta)*360.0/2.0/PI
-        gotoAngle(turretAngle)
+        gotoAngle(turretAngle - 90)
     }
 
     fun aimAtHive(robotPose: Pose) {
-        val target = if (robotPose.y < 180) Points.LOW_HIVE else Points.HIGH_HIVE
+        val target = if (robotPose.y < 72) Points.LOW_HIVE else Points.HIGH_HIVE
         aimAtPos(robotPose, target)
     }
 
     // Very basic, assumes a constant flight time of 0.6 seconds
     // (not unreasonable given farther shot = higher power and faster ball).
     fun aimAtHiveMoving(robotPose: Pose) {
-        val target = if (robotPose.y < 180) Points.LOW_HIVE else Points.HIGH_HIVE
+        val target = if (robotPose.y < 72) Points.LOW_HIVE else Points.HIGH_HIVE
         val dx = target.x - robotPose.x
         val dy = target.y - robotPose.y
 
@@ -70,6 +68,6 @@ class Turret(
         val flightDisplacement = velPerp * flightTime
         val effTarget = target - flightDisplacement
 
-        aimAtPos(effTarget, robotPose)
+        aimAtPos(robotPose, effTarget)
     }
 }

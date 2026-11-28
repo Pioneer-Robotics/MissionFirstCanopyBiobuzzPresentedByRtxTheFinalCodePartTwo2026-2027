@@ -14,7 +14,7 @@ interface ControlProfile {
     val toggleFieldCentric: Boolean
 
     val intake: Boolean
-    val endAutoStopIntake: Boolean
+    val intakeReleased: Boolean
     val reverseAll: Boolean
     val reverseIntake: Boolean
 

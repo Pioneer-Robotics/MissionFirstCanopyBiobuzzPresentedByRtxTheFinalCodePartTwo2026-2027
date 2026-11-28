@@ -13,15 +13,14 @@ data class Pose(
     // Position
     val x: Double = 0.0,
     val y: Double = 0.0,
+    val theta: Double = 0.0,
     // Velocity
     val vx: Double = 0.0,
     val vy: Double = 0.0,
+    val omega: Double = 0.0,
     // Acceleration
     val ax: Double = 0.0,
     val ay: Double = 0.0,
-    // Heading and angular derivatives
-    val theta: Double = 0.0,
-    val omega: Double = 0.0,
     val alpha: Double = 0.0,
 ) {
     // Angle wrap to (-π, π] using atan2(sin,cos) for numeric stability
@@ -109,6 +108,25 @@ data class Pose(
     ): Pose {
         return onto * (this.dot(onto) / onto.dot(onto))
     }
+
+    // Convert linear units (x, y, vx, vy, ax, ay) between inches and cm
+    fun toCM(): Pose = copy(
+        x = x * 2.54,
+        y = y * 2.54,
+        vx = vx * 2.54,
+        vy = vy * 2.54,
+        ax = ax * 2.54,
+        ay = ay * 2.54,
+    )
+
+    fun toInch(): Pose = copy(
+        x = x / 2.54,
+        y = y / 2.54,
+        vx = vx / 2.54,
+        vy = vy / 2.54,
+        ax = ax / 2.54,
+        ay = ay / 2.54,
+    )
 
     // Minimal linear ops (θ wrapped)
     operator fun plus(o: Pose): Pose =

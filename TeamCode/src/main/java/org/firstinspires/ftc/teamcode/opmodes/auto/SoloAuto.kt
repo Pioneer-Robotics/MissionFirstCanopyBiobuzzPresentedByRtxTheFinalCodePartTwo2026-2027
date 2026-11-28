@@ -31,6 +31,7 @@ import org.firstinspires.ftc.teamcode.vision.AprilTag
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
 import kotlin.math.abs
+import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
 
 @Autonomous(name = "Solo Auto", group = "Autonomous")
 class SoloAuto : OpMode() {
@@ -85,9 +86,10 @@ class SoloAuto : OpMode() {
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
+        waitMs(1000.0),
         shoot(),
         instant { intake?.setPower(1.0) },
-        follow(follower, startToCollect()).withMaxVelocity(25.0),
+        follow(follower, startToCollect()).withMaxVelocity(15.0),
         instant { intake?.setPower(0.0) },
         follow(follower, collectToShootFar()),
         instant { flowerRamp?.down() },
@@ -141,7 +143,7 @@ class SoloAuto : OpMode() {
 
     override fun start() {
         schedule(autoRoutine())
-        transfer?.setPower(1.0) // Enable transfer
+        transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) // Enable transfer
     }
 
     override fun loop() {
@@ -158,8 +160,8 @@ class SoloAuto : OpMode() {
         follower.update()
 
         // Aim at hive
-        turret?.aimAtHive(follower.pose().toPioneerPose())
-        flywheel?.shootAtHive(follower.pose().toPioneerPose())
+        turret?.aimAtHive(follower.pose().toPioneerPose().toCM())
+        flywheel?.shootAtHive(follower.pose().toPioneerPose().toCM())
 
         // Update hive vision
         updateHiveVision()
@@ -183,9 +185,13 @@ class SoloAuto : OpMode() {
     // Pedro ivy commands
     private fun shoot(): Command {
         return sequential(
+            instant { transfer?.setPower(0.0) },
             instant { releaseServo?.open() }, // Release shooter servo
-            waitMs(2500.0), // Wait for shooter
-            instant { releaseServo?.close() } // Close shooter servo
+            waitMs(PioneerConstants.Turret.RELEASE_TIME_TORQUE.toDouble()), // Wait for servo
+            instant { transfer?.setPower(PioneerConstants.Transfer.SHOOT_POWER) },
+            waitMs(1000.0), // Wait for shooter
+            instant { releaseServo?.close() }, // Close shooter servo
+            instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) }
         )
     }
 

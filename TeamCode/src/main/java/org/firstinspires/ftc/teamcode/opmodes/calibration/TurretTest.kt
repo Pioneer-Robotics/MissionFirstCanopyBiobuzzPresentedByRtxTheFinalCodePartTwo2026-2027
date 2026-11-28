@@ -66,8 +66,6 @@ class TurretTest : OpMode() {
         }
 
         turret.aimAtPos(robotPose, goalPose)
-        val dx = goalPose.x - robotPose.x
-        val dy = goalPose.y - robotPose.y
 
         telemetry.addData("Robot Pose", robotPose)
         telemetry.addData("Goal Pose", goalPose)

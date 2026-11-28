@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode.Verbose
 import kotlin.math.PI
 
+@Config
 object Constants {
     object HardwareNames {
         // Drive motors
@@ -95,12 +96,12 @@ object Constants {
     // -------- Pinpoint (odometry pods) --------
     object Pinpoint {
         // offsets from tracking point (mm): +forward, +left
-        const val Y_POD_OFFSET_MM = -156.7
-        const val X_POD_OFFSET_MM = 67.0
+        const val Y_POD_OFFSET_MM = -196.33
+        const val X_POD_OFFSET_MM = -109.43
 
         // encoder configuration. Y should increase left, X should increase forward
         @JvmField
-        val Y_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.REVERSED
+        val Y_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD
         @JvmField
         val X_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD
 
@@ -185,12 +186,12 @@ object Constants {
     @Config
     object Turret {
         // Turret PID
-        const val kP = 0.0001
-        const val kI = 0.0
-        const val kD = 0.0
+        val kP = 0.00015
+        val kI = 0.025
+        val kD = 0.00001
 
-        const val MIN_ANGLE_DEG = -180.0
-        const val MAX_ANGLE_DEG = 180.0
+        const val MIN_ANGLE_DEG = -160.0
+        const val MAX_ANGLE_DEG = 200.0
 
         const val RELEASE_TIME_TORQUE = 420 // Time for release servo to open if it is a torque servo
         const val RELEASE_TIME_SPEED = 150 // If it is a speed servo
@@ -226,8 +227,14 @@ object Constants {
     object Transfer {
         const val LOAD_POWER = 1.0
         const val SHOOT_POWER = 1.0
+        const val REVERSE_POWER = -1.0
 
         const val BREAK_BEAM_TIME_MS = 500.0
+    }
+
+    object Intake {
+        const val INTAKE_POWER = 1.0
+        const val REVERSE_POWER = -1.0
     }
 
     object Misc {
