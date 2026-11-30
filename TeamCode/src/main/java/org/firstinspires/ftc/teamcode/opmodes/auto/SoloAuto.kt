@@ -160,8 +160,8 @@ class SoloAuto : OpMode() {
         follower.update()
 
         // Aim at hive
-        turret?.aimAtHive(follower.pose().toPioneerPose().toCM())
-        flywheel?.shootAtHive(follower.pose().toPioneerPose().toCM())
+        turret?.aimAtHive(follower.pose().toPioneerPose())
+        flywheel?.shootAtHive(follower.pose().toPioneerPose())
 
         // Update hive vision
         updateHiveVision()

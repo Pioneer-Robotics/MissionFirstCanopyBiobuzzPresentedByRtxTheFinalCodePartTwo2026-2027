@@ -34,12 +34,12 @@ class Pinpoint(
     override fun init() {
         pinpoint = hardwareMap.get(GoBildaPinpointDriver::class.java, pinpointName)
 
-        pinpoint.setOffsets(C.Pinpoint.X_POD_OFFSET_MM, C.Pinpoint.Y_POD_OFFSET_MM, DistanceUnit.MM)
+        pinpoint.setOffsets(C.Pinpoint.X_POD_OFFSET_IN, C.Pinpoint.Y_POD_OFFSET_IN, DistanceUnit.INCH)
         pinpoint.setEncoderResolution(C.Pinpoint.ENCODER_RESOLUTION)
         pinpoint.setEncoderDirections(C.Pinpoint.X_ENCODER_DIRECTION, C.Pinpoint.Y_ENCODER_DIRECTION)
         pinpoint.recalibrateIMU()
         // Coordinate conversion: robot_y → pinpoint_x, -robot_x → pinpoint_y, -robot_θ → pinpoint_θ
-        pinpoint.setPosition(Pose2D(DistanceUnit.CM, startPose.y, -startPose.x, AngleUnit.RADIANS, -startPose.theta))
+        pinpoint.setPosition(Pose2D(DistanceUnit.INCH, startPose.y, -startPose.x, AngleUnit.RADIANS, -startPose.theta))
         pinpoint.update()
     }
 
@@ -47,10 +47,10 @@ class Pinpoint(
         pinpoint.update()
 
         // Coordinate conversion: robot_x = -pinpoint_y, robot_y = pinpoint_x
-        val x = -pinpoint.getPosY(DistanceUnit.CM)
-        val y = pinpoint.getPosX(DistanceUnit.CM)
-        val vx = -pinpoint.getVelY(DistanceUnit.CM)
-        val vy = pinpoint.getVelX(DistanceUnit.CM)
+        val x = -pinpoint.getPosY(DistanceUnit.INCH)
+        val y = pinpoint.getPosX(DistanceUnit.INCH)
+        val vx = -pinpoint.getVelY(DistanceUnit.INCH)
+        val vy = pinpoint.getVelX(DistanceUnit.INCH)
 
         chrono.update() // Update before using dt
 
@@ -73,6 +73,6 @@ class Pinpoint(
     override fun reset(pose: Pose) {
         this.pose = pose
         // Coordinate conversion back to Pinpoint system
-        pinpoint.setPosition(Pose2D(DistanceUnit.CM, pose.y, -pose.x, AngleUnit.RADIANS, pose.theta))
+        pinpoint.setPosition(Pose2D(DistanceUnit.INCH, pose.y, -pose.x, AngleUnit.RADIANS, pose.theta))
     }
 }

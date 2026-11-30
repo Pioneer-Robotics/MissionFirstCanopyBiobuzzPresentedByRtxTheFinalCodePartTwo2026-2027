@@ -95,9 +95,9 @@ object Constants {
 
     // -------- Pinpoint (odometry pods) --------
     object Pinpoint {
-        // offsets from tracking point (mm): +forward, +left
-        const val Y_POD_OFFSET_MM = -196.33
-        const val X_POD_OFFSET_MM = -109.43
+        // offsets from tracking point (in): +forward, +left
+        const val Y_POD_OFFSET_IN = -8.345687746062993
+        const val X_POD_OFFSET_IN = -2.5868753748615894
 
         // encoder configuration. Y should increase left, X should increase forward
         @JvmField
