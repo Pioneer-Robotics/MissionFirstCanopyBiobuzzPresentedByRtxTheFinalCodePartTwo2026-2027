@@ -34,7 +34,7 @@ class SoloControlProfile(private val gamepad1: Gamepad, private val gamepad2: Ga
     override val decManTrack get() = gamepad1.left_trigger
 
     override val toggleAutoFlywheel get() = gamepad1.triangle
-    override val toggleFlywheel get() = gamepad1.circle
-    override val incManFlywheel get() = gamepad1.options
+    override val toggleFlywheel get() = gamepad1.circleWasPressed()
+    override val incManFlywheel get() = gamepad1.optionsWasPressed()
     override val decManFlywheel get() = gamepad1.share
 }

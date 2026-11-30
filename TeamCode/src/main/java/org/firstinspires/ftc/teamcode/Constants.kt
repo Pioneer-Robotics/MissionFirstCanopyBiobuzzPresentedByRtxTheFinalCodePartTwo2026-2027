@@ -167,7 +167,8 @@ object Constants {
     object Camera {
         // Camera position constants (cm)
         val XYZ_UNITS = DistanceUnit.CM
-        val XYZ_OFFSET: List<Double> = listOf(17.5, 24.0, 30.5)
+        val XYZ_CAMERA_ROBOT_CENTER_OFFSET: List<Double> = listOf(0.0, 0.0, 0.0)
+        val XYZ_CAMERA_BALL_CENTER: List<Double> = listOf(0.0, 0.0, 0.0)
 
         // Camera orientation constants (degrees)
         val RPY_UNITS = AngleUnit.DEGREES
@@ -195,6 +196,9 @@ object Constants {
 
         const val RELEASE_TIME_TORQUE = 420 // Time for release servo to open if it is a torque servo
         const val RELEASE_TIME_SPEED = 150 // If it is a speed servo
+
+        val XYZ_OFFSET: List<Double> = listOf(17.5, 24.0, 30.5)
+
     }
 
     object ServoPositions {
@@ -226,7 +230,7 @@ object Constants {
 
     object Transfer {
         const val LOAD_POWER = 1.0
-        const val SHOOT_POWER = 1.0
+        const val SHOOT_POWER = 0.8
         const val REVERSE_POWER = -1.0
 
         const val BREAK_BEAM_TIME_MS = 500.0
