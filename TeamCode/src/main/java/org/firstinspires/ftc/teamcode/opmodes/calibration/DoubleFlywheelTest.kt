@@ -40,8 +40,8 @@ class DoubleFlywheelTest : OpMode() {
     var launched = false
 
     override fun init() {
-        flywheel = DualFlywheel(hardwareMap, "motor1", "motor2").apply{ init() }
-        transfer = Transfer(hardwareMap, "transferMotor").apply{ init() }
+        flywheel = DualFlywheel(hardwareMap).apply{ init() }
+        transfer = Transfer(hardwareMap).apply{ init() }
     }
 
     override fun loop() {
@@ -63,16 +63,11 @@ class DoubleFlywheelTest : OpMode() {
         if (gamepad1.crossWasPressed()) {
             power = 0.0
             targetVelocity = 0.0
-            flywheel.setPower(0.0)
             flywheel.setVelocity(0.0)
         }
 
         velToggle.toggle(gamepad1.cross)
         flywheelToggle.toggle(gamepad1.square)
-
-        if (gamepad1.triangleWasPressed()) {
-            flywheel.toggleLeader()
-        }
 
         transferToggle.toggle(gamepad1.dpadRightWasPressed())
 
@@ -89,12 +84,7 @@ class DoubleFlywheelTest : OpMode() {
         flywheel.update(-1.0)
 
         if (flywheelToggle.state){
-            if (velToggle.state) {
-                flywheel.setVelocity(targetVelocity)
-            } else {
-                flywheel.setPower(power)
-            }
-            flywheel.k = 0.3*gamepad1.left_stick_x + 1
+            flywheel.setVelocity(targetVelocity)
         } else {
             flywheel.setVelocity(0.0)
         }
@@ -160,12 +150,6 @@ class DoubleFlywheelTest : OpMode() {
                 } else {
                     telemetry.addData("Power", power)
                 }
-                if (flywheel.useLeader) {
-                    telemetry.addLine("Dual Motor System: Leader/Follower")
-                } else {
-                    telemetry.addLine("Dual Motor System: Independent")
-                }
-                telemetry.addData("Follow multiplier", flywheel.k)
                 telemetry.addData("Current 1", currents.first)
                 telemetry.addData("Current 2", currents.second)
 
@@ -186,12 +170,6 @@ class DoubleFlywheelTest : OpMode() {
                 } else {
                     telemetry.addData("Power", power)
                 }
-                if (flywheel.useLeader) {
-                    telemetry.addLine("Dual Motor System: Leader/Follower")
-                } else {
-                    telemetry.addLine("Dual Motor System: Independent")
-                }
-                telemetry.addData("Follow multiplier", flywheel.k)
                 telemetry.addData("Current 1", currents.first)
                 telemetry.addData("Current 2", currents.second)
 

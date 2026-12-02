@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto
 
+import com.acmerobotics.dashboard.FtcDashboard
 import com.pedropathing.api.Paths.*
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.follower.Follower
@@ -56,24 +57,28 @@ class SoloAuto : OpMode() {
     private val minDetections = 5 // Min amount of detections required
     private var lastDetectionTime = System.nanoTime()
 
-    // Points
-    private val start = poseFactory.of(56.0, 8.0, 180.0)
-    private val collect = poseFactory.of(7.0, 8.0, 180.0)
-    private val shootFar = poseFactory.of(48.0, 117.0, 90.0)
-    private val shootFar2 = poseFactory.of(60.0, 117.0, 90.0)
-    private val shootClose = poseFactory.of(60.0, 20.0, 90.0)
-    private val flowerFar = poseFactory.of(48.0, 125.0, 90.0)
-    private val prepFlowerClose = poseFactory.of(27.0, 48.0, 180.0)
-    private val flowerClose = poseFactory.of(19.0,48.0, 180.0)
-    private val park1 = poseFactory.of(10.0, 120.0, 0.0)
-    private val park2 = poseFactory.of(10.0, 90.0, 0.0)
-    private val control1 = poseFactory.of(48.0, 22.0, 0.0)
-    private val control2 = poseFactory.of(7.0, 117.0, 0.0)
-    private val control3 = poseFactory.of(24.0, 120.0, 0.0)
-    private val control4 = poseFactory.of(24.0, 24.0, 0.0)
+    // Points (viewed from the driver side of the field)
+    // Pedro uses +x as 0 degrees
+    private val start = poseFactory.of(134.0, 53.5, 270.0)
+    private val prepCollect = poseFactory.of(115.0, 8.0, 0.0)
+    private val collect = poseFactory.of(137.0, 7.0, 0.0)
+    private val shootFar = poseFactory.of(27.0, 48.0, 180.0)
+    private val shootFar2 = poseFactory.of(27.0, 60.0, 180.0)
+    private val shootClose = poseFactory.of(124.0, 60.0, 180.0)
+    private val flowerFar = poseFactory.of(19.0, 48.0, 180.0)
+    private val prepFlowerClose = poseFactory.of(96.0, 27.0, 270.0)
+    private val flowerClose = poseFactory.of(96.0, 19.0, 270.0)
+    private val park1 = poseFactory.of(24.0, 10.0, 90.0)
+    private val park2 = poseFactory.of(54.0, 10.0, 90.0)
+    private val control1 = poseFactory.of(122.0, 48.0, 90.0)
+    private val control2 = poseFactory.of(27.0, 7.0, 90.0)
+    private val control3 = poseFactory.of(24.0, 24.0, 90.0)
+    private val control4 = poseFactory.of(120.0, 24.0, 90.0)
+    private val control5 = poseFactory.of(115.0, 53.5, 90.0)
 
     // Paths
-    fun startToCollect(): Path = line(start, collect).constant(collect)
+    fun startToPrepCollect(): Path = curve(start, control5, prepCollect).linear(start, prepCollect)
+    fun prepCollectToCollect(): Path = line(prepCollect, collect).constant(collect)
     fun collectToShootFar(): Path = curve(collect, control1, control2, shootFar).linear(collect, shootFar)
     fun shootFarToFlowerFar(): Path = line(shootFar, flowerFar).constant(shootFar)
     fun flowerFarToPrepFlowerClose(): Path = curve(flowerFar, prepFlowerClose, control3).linear(flowerFar, prepFlowerClose)
@@ -86,13 +91,16 @@ class SoloAuto : OpMode() {
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
-        waitMs(1000.0),
+        waitMs(1000.0), // Wait for turret to aim
         shoot(),
         instant { intake?.setPower(1.0) },
-        follow(follower, startToCollect()).withMaxVelocity(15.0),
+        follow(follower, startToPrepCollect()),
+        follow(follower, prepCollectToCollect()).withMaxVelocity(25.0),
+        waitMs(100.0),
         instant { intake?.setPower(0.0) },
         follow(follower, collectToShootFar()),
         instant { flowerRamp?.down() },
+        waitMs(1000.0), // Wait for turret to aim
         shoot(),
         follow(follower, shootFarToFlowerFar()),
         // Might need to wait for intake
@@ -130,10 +138,7 @@ class SoloAuto : OpMode() {
         // Create hardware objects
         led = LED(hardwareMap).apply { init() }
         turret = Turret(hardwareMap).apply { init() }
-        flywheel = DualFlywheel(hardwareMap).apply {
-            init()
-            useIndependent()
-        }
+        flywheel = DualFlywheel(hardwareMap).apply { init() }
         intake = Intake(hardwareMap).apply { init() }
         transfer = Transfer(hardwareMap).apply { init() }
         releaseServo = ReleaseServo(hardwareMap).apply { init() }
@@ -160,8 +165,11 @@ class SoloAuto : OpMode() {
         follower.update()
 
         // Aim at hive
-        turret?.aimAtHive(follower.pose().toPioneerPose())
-        flywheel?.shootAtHive(follower.pose().toPioneerPose())
+        // Pedro uses +x as 0 degrees, aiming uses +y as 0 degrees (both counter-clockwise positive)
+        val robotPose = follower.pose().toPioneerPose()
+        val aimPose = robotPose.copy(theta = robotPose.theta - Math.PI / 2)
+        turret?.aimAtHive(aimPose)
+        flywheel?.shootAtHive(aimPose)
 
         // Update hive vision
         updateHiveVision()
@@ -180,6 +188,9 @@ class SoloAuto : OpMode() {
 
         telemetry.addData("Hive tipped", hiveIsTipped())
         telemetry.update()
+
+        FtcDashboard.getInstance().telemetry.addData("Flywheel Velocity", flywheel?.getVelocity())
+        FtcDashboard.getInstance().telemetry.update()
     }
 
     // Pedro ivy commands

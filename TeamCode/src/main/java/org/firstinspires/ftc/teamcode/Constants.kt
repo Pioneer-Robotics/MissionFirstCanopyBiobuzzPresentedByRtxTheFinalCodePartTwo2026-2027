@@ -167,6 +167,7 @@ object Constants {
     object Camera {
         // Camera position constants (cm)
         val XYZ_UNITS = DistanceUnit.CM
+        val XYZ_OFFSET: List<Double> = listOf(0.0, 0.0, 0.0)
         val XYZ_CAMERA_ROBOT_CENTER_OFFSET: List<Double> = listOf(0.0, 0.0, 0.0)
         val XYZ_CAMERA_BALL_CENTER: List<Double> = listOf(0.0, 0.0, 0.0)
 

@@ -4,20 +4,20 @@ import org.firstinspires.ftc.teamcode.general.AllianceColor
 import org.firstinspires.ftc.teamcode.helpers.Pose
 
 /*
-                            GOAL SIDE
+                            Other Alliance
                 |-------------------------------|
                 |               +Y              |
                 |               ^               |
                 |               |               |
                 |               |               |
-BLUE ALLIANCE   |                ----> +X       |    RED ALLIANCE
+                |                ----> +X       |
                 |                               |
                 |                               |
                 |                               |
                 |                               |
                 |-------------------------------|
 
-                            AUDIENCE SIDE
+                          Our Alliance
 
     THETA = 0 FACING RIGHT, BOTTOM LEFT IS (0,0)
 */
@@ -28,8 +28,8 @@ object Points {
 
     // Key positions on the field
     val ORIGIN = Pose(0.0, 0.0)
-    val LOW_HIVE = Pose(60.0, 60.0)
-    val HIGH_HIVE = Pose(60.0, 84.0)
+    val LEFT_HIVE = Pose(55.0, 57.0)
+    val RIGHT_HIVE = Pose(90.0, 57.0)
 
     val BOTTOM_LEFT_REACHABLE = Pose(8.5, 9.0)
 }

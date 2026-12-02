@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
 
+import com.acmerobotics.dashboard.FtcDashboard
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.BotType
@@ -24,6 +26,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
     private val allianceToggle = Toggle(false)
     private var changedAllianceColor = false
     private lateinit var controls: ControlProfile
+    private val dashboard: FtcDashboard = FtcDashboard.getInstance()
 
     var drivePower = Constants.Drive.DEFAULT_POWER
     var autoStop = false
@@ -85,6 +88,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
 
         // Add telemetry data
         handleTelemetry()
+        handleDashboard()
     }
 
     private fun drive() {
@@ -179,7 +183,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
 
     private fun handleFlywheel() {
         if (flywheelToggle.state) {
-            bot.flywheel?.setPower(0.0)
+            bot.flywheel?.setVelocity(0.0)
         } else {
             if (autoFlywheelToggle.state) {
                 bot.flywheel?.shootAtHive(bot.pinpoint?.pose!!)
@@ -238,6 +242,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
     private fun handleTelemetry() {
         addTelemetryData("Drive Power", drivePower, Verbose.INFO)
         addTelemetryData("Pose", bot.pinpoint!!.pose, Verbose.DEBUG)
+        addTelemetryData("Flywheel Target", manualFlywheelVelocity, Verbose.INFO)
         addTelemetryData("Flywheel Velocity", bot.flywheel?.getVelocity(), Verbose.INFO)
         addTelemetryData("Flywheel On", flywheelToggle.state, Verbose.INFO)
         addTelemetryData("Turret angle", bot.turret?.getAngle(), Verbose.INFO)
@@ -248,5 +253,12 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
         addTelemetryData("Current Draw (mA)", bot.hubPower?.getCurrentDraw(), Verbose.INFO)
         addTelemetryData("Charged Used (mAh)", bot.hubPower?.getChargeUsed(), Verbose.INFO)
         addTelemetryData("Average Current Draw (mA)", bot.hubPower?.getAverageCurrent(), Verbose.DEBUG)
+    }
+
+    private fun handleDashboard() {
+        val packet = TelemetryPacket()
+        packet.put("Flywheel Velocity", bot.flywheel?.getVelocity())
+        packet.put("Flywheel Power", bot.flywheel?.motor1?.power)
+        dashboard.sendTelemetryPacket(packet)
     }
 }

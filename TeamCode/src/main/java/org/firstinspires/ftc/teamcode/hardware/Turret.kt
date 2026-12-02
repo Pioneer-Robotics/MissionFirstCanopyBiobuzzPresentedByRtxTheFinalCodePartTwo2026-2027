@@ -46,14 +46,14 @@ class Turret(
     }
 
     fun aimAtHive(robotPose: Pose) {
-        val target = if (robotPose.y < 72) Points.LOW_HIVE else Points.HIGH_HIVE
+        val target = if (robotPose.x < 72) Points.LEFT_HIVE else Points.RIGHT_HIVE
         aimAtPos(robotPose, target)
     }
 
     // Very basic, assumes a constant flight time of 0.6 seconds
     // (not unreasonable given farther shot = higher power and faster ball).
     fun aimAtHiveMoving(robotPose: Pose) {
-        val target = if (robotPose.y < 72) Points.LOW_HIVE else Points.HIGH_HIVE
+        val target = if (robotPose.x < 72) Points.LEFT_HIVE else Points.RIGHT_HIVE
         val dx = target.x - robotPose.x
         val dy = target.y - robotPose.y
 
