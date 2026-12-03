@@ -17,16 +17,16 @@ class DualFlywheel(
     private val motor1Name: String = Constants.HardwareNames.FLYWHEEL1,
     private val motor2Name: String = Constants.HardwareNames.FLYWHEEL2,
 ) : HardwareComponent {
-    lateinit var motor1: DcMotorEx
+    private lateinit var motor1: DcMotorEx
     private lateinit var motor2: DcMotorEx
 
-    private val motor1PID = PIDController(0.0005, 0.0, 0.0)
-    private val motor2PID = PIDController(0.0005, 0.0, 0.0)
+    private val motor1PID = PIDController(0.00075, 0.0, 0.0)
+    private val motor2PID = PIDController(0.00075, 0.0, 0.0)
     private val F = 0.0004
 
-    private var bangBang = false
+    private var bangBang = true
     private var on = false // For bang bang
-    private var bangBangTolerancePercent = 0.02 // 2% band
+    private var bangBangTolerancePercent = 0.03
 
     private var targetVelocity = 0.0
 
@@ -53,38 +53,59 @@ class DualFlywheel(
     }
 
     override fun update(dt: Double) {
-        if (bangBang) {
-            // Handle zero target case
-            if (targetVelocity <= 0.0) {
-                on = false
-                motor1.power = 0.0
-                motor2.power = 0.0
-                return
-            }
 
-            val averageVel = (motor1.velocity + motor2.velocity) / 2.0
-            val band = targetVelocity * bangBangTolerancePercent
-
-            // Hysteresis
-            if (averageVel < targetVelocity - band) {
-                on = true
-            } else if (averageVel > targetVelocity + band) {
-                on = false
-            }
-
-            val power = if (on) 1.0 else 0.0
-            motor1.power = power
-            motor2.power = power
-        } else {
-            val motor1Error = targetVelocity - motor1.velocity
-            val motor2Error = targetVelocity - motor2.velocity
-            val correction1 = motor1PID.update(motor1Error, dt)
-            val correction2 = motor2PID.update(motor2Error, dt)
-            val power1 = correction1 + F * targetVelocity
-            val power2 = correction2 + F * targetVelocity
-            motor1.power = power1
-            motor2.power = power2
+        if (targetVelocity <= 0.0) {
+            motor1.power = 0.0
+            motor2.power = 0.0
+            return
         }
+
+        val averageVel = (motor1.velocity + motor2.velocity) / 2.0
+        val error = targetVelocity - averageVel
+
+        val power = if (error > targetVelocity * bangBangTolerancePercent) {
+            1.0 // far below target: full power for fast recovery
+        } else {
+            // near or above target: feedforward + P on the shared average
+            val correction = motor1PID.update(error, dt)
+            (F * targetVelocity + correction).coerceIn(0.0, 1.0)
+        }
+
+        motor1.power = power
+        motor2.power = power
+
+//        if (bangBang) {
+//            // Handle zero target case
+//            if (targetVelocity <= 0.0) {
+//                on = false
+//                motor1.power = 0.0
+//                motor2.power = 0.0
+//                return
+//            }
+//
+//            val averageVel = (motor1.velocity + motor2.velocity) / 2.0
+//            val band = targetVelocity * bangBangTolerancePercent
+//
+//            // Hysteresis
+//            if (averageVel < targetVelocity - band) {
+//                on = true
+//            } else if (averageVel > targetVelocity + band) {
+//                on = false
+//            }
+//
+//            val power = if (on) 1.0 else 0.0
+//            motor1.power = power
+//            motor2.power = power
+//        } else {
+//            val motor1Error = targetVelocity - motor1.velocity
+//            val motor2Error = targetVelocity - motor2.velocity
+//            val correction1 = motor1PID.update(motor1Error, dt)
+//            val correction2 = motor2PID.update(motor2Error, dt)
+//            val power1 = correction1 + F * targetVelocity
+//            val power2 = correction2 + F * targetVelocity
+//            motor1.power = power1
+//            motor2.power = power2
+//        }
     }
 
     fun getVelocity(): Double = (motor1.velocity + motor2.velocity) / 2.0

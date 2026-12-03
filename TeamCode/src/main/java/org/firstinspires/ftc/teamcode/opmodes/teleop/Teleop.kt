@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.general.AllianceColor
+import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.Toggle
 import org.firstinspires.ftc.teamcode.helpers.next
@@ -256,9 +257,14 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
     }
 
     private fun handleDashboard() {
+//        FileLogger.info("Flywheel Velocity", bot.flywheel?.getVelocity().toString())
+//        if (gamepad1.circle) {
+//            FileLogger.flush()
+//        }
+
         val packet = TelemetryPacket()
         packet.put("Flywheel Velocity", bot.flywheel?.getVelocity())
-        packet.put("Flywheel Power", bot.flywheel?.motor1?.power)
+//        packet.put("Flywheel Power", bot.flywheel?.motor1?.power)
         dashboard.sendTelemetryPacket(packet)
     }
 }
