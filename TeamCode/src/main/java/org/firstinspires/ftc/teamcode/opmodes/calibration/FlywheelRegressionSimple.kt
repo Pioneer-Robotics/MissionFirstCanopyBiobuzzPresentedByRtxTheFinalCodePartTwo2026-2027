@@ -31,7 +31,7 @@ class FlywheelRegressionSimple : BaseOpMode(BotType.COMP_BOT) {
                 telemetry.addLine("Press CROSS to continue")
                 handleShoot()
                 if (gamepad1.crossWasPressed()) {
-                    velocities.add(vel)
+//                    velocities.add(vel)
                     state += 1
                 }
             }
@@ -82,12 +82,13 @@ class FlywheelRegressionSimple : BaseOpMode(BotType.COMP_BOT) {
             }
             4 -> {
                 // Distances (in)
-                val distances = listOf(24.0, 48.0, 53.666, 67.882)
+                val distances = listOf(48.0, 53.666, 67.882)
                 val model = SimpleLinearRegression(distances, velocities)
                 telemetry.addLine("Equation: y = ${"%.2f".format(model.slope)}x + ${"%.2f".format(model.intercept)}")
                 telemetry.update()
             }
         }
+        telemetry.addData("State", state)
         telemetry.update()
     }
 
