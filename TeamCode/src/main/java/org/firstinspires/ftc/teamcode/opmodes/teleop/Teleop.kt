@@ -16,6 +16,8 @@ import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.ControlProfi
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.ControlProfile1
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.SoloControlProfile
 import org.firstinspires.ftc.teamcode.prism.Color
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -33,8 +35,10 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
     var autoStop = false
     var shooting = false
     var prepShooting = false
+//    var cameraAiming = false
     var manualFlywheelVelocity = 2150.0
     var manualTurretTarget = 0.0
+//    var errorDegrees: Double? = 0.0
 
     var preShootTimeout = ElapsedTime()
 
@@ -205,6 +209,30 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
 
     private fun handleTurret() {
         if (autoTrack.state) {
+//Code if we want camera tracking, but for now odometry seems to work
+//            val tagDetections = bot.camera?.getProcessor<AprilTagProcessor>()?.detections
+//            val scorableClusters = tagDetections
+//                ?.filterIsInstance<AprilTagClusterDetection>()
+////                ?.filter { cluster ->
+////                    cluster.metadata.name.startsWith(bot.allianceColor.name.take(1), true) &&
+////                            abs(cluster.ftcPose.roll) < 90.0
+////                }
+//                ?.filter { cluster ->
+//                    cluster.metadata.name.startsWith(bot.allianceColor.name.take(1), true)
+//                }
+//            var targetCluster = scorableClusters?.firstOrNull()
+//
+//            errorDegrees = targetCluster?.ftcPose?.bearing
+//
+//            if (errorDegrees != null) {
+//                bot.turret?.gotoAngle(errorDegrees!! + (bot.pinpoint?.pose!!.theta))
+//                cameraAiming = true
+//            } else {
+//                bot.turret?.aimAtHive(bot.pinpoint?.pose!!)
+//                cameraAiming = false
+//            }
+
+
             bot.turret?.aimAtHive(bot.pinpoint?.pose!!)
         } else {
             if (autoTrack.justChanged) {
@@ -246,7 +274,9 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
         addTelemetryData("Flywheel Target", manualFlywheelVelocity, Verbose.INFO)
         addTelemetryData("Flywheel Velocity", bot.flywheel?.getVelocity(), Verbose.INFO)
         addTelemetryData("Flywheel On", flywheelToggle.state, Verbose.INFO)
+//        addTelemetryData("Camera Aiming", cameraAiming, Verbose.INFO)
         addTelemetryData("Turret angle", bot.turret?.getAngle(), Verbose.INFO)
+//        addTelemetryData("Error Degrees", errorDegrees, Verbose.DEBUG)
 
         addTelemetryData("Field Centric", fieldCentricToggle.state, Verbose.INFO)
         addTelemetryData("Velocity", "vx: %.2f, vy: %.2f".format(bot.pinpoint?.pose?.vx, bot.pinpoint?.pose?.vy), Verbose.DEBUG)
