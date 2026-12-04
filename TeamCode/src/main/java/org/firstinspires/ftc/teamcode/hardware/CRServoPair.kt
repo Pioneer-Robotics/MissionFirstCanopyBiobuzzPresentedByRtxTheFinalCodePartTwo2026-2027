@@ -42,14 +42,15 @@ class CRServoPair(
 
         if (reverseServo) {
             servo1.direction = DcMotorSimple.Direction.REVERSE
-            servo1.direction = DcMotorSimple.Direction.FORWARD
+            servo2.direction = DcMotorSimple.Direction.REVERSE
         } else {
             servo1.direction = DcMotorSimple.Direction.FORWARD
-            servo1.direction = DcMotorSimple.Direction.FORWARD
+            servo2.direction = DcMotorSimple.Direction.FORWARD
         }
     }
 
     /**
+     * Set a target position to run to using PID from 0-1
      * Set a target position to run to using PID from 0-1
      */
     fun setAngle(angle: Double) {
@@ -60,7 +61,7 @@ class CRServoPair(
     override fun update(dt: Double) {
         val error = targetTicks - encoder.currentPosition
         val correction = pid.update(error.toDouble(), dt)
-        setPower(correction)
+        setPower(-correction)
     }
 
     private fun setPower(power: Double) {

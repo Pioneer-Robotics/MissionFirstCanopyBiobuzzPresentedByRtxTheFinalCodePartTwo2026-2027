@@ -26,7 +26,7 @@ class DualFlywheel(
 
     private var bangBang = true
     private var on = false // For bang bang
-    private var bangBangTolerancePercent = 0.03
+    private var bangBangTolerancePercent = 0.025
 
     private var targetVelocity = 0.0
 
@@ -127,7 +127,7 @@ class DualFlywheel(
     }
 
     private fun distToVel(dist: Double): Double {
-        return 2150.0 // TODO: Create regression for velocity
+        return 7.45 * dist + 1695.85
     }
 
     fun shootAtHive(robotPose: Pose) {
