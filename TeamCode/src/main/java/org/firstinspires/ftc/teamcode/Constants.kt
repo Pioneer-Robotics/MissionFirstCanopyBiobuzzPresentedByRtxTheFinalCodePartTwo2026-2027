@@ -188,9 +188,12 @@ object Constants {
     @Config
     object Turret {
         // Turret PID
-        val kP = 0.00015
-        val kI = 0.025
-        val kD = 0.00001
+//        val kP = 0.00015
+//        val kI = 0.025
+//        val kD = 0.00001
+        @JvmField var kP = 0.00004
+        @JvmField var kI = 0.025
+        @JvmField var kD = 0.00085
 
         const val MIN_ANGLE_DEG = -160.0
         const val MAX_ANGLE_DEG = 200.0

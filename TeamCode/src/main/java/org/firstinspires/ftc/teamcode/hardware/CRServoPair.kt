@@ -19,7 +19,8 @@ class CRServoPair(
     private val servo2Name: String,
     private val encoderName: String,
     private val reverseServo: Boolean = true,
-    private val encoderResolution: Int = 20467, // Counts per revolution
+    private val encoderResolution: Int = 20490, // Counts per revolution
+//    private val encoderResolution: Int = 20467, // Counts per revolution
     // TODO tune encoder resolution and pid
     private val pidConstants: Array<Double> = arrayOf(0.0001, 0.0, 0.0)
 ) : HardwareComponent {
