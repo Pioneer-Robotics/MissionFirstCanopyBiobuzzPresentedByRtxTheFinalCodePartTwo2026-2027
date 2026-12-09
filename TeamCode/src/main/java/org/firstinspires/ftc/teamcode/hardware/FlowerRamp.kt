@@ -13,14 +13,20 @@ class FlowerRamp(
     private lateinit var servoPair: ServoPair
 
     override fun init() {
-        servoPair = ServoPair(hardwareMap,servoName1,servoName2).apply { init() }
+        servoPair = ServoPair(
+            hardwareMap,
+            servoName1,
+            servoName2,
+            Pair(Constants.ServoPositions.FLOWER_UP_1, Constants.ServoPositions.FLOWER_DOWN_1),
+            Pair(Constants.ServoPositions.FLOWER_UP_2, Constants.ServoPositions.FLOWER_DOWN_2)
+        ).apply { init() }
     }
 
     fun down() {
-        servoPair.position = Constants.ServoPositions.FLOWER_DOWN
+        servoPair.position = 1.0
     }
 
     fun up() {
-        servoPair.position = Constants.ServoPositions.FLOWER_UP
+        servoPair.position = 0.0
     }
 }

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
 
+import android.util.Half.abs
 import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
@@ -8,6 +9,7 @@ import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.general.AllianceColor
 import org.firstinspires.ftc.teamcode.helpers.FileLogger
+import org.firstinspires.ftc.teamcode.helpers.MathUtils
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.Toggle
 import org.firstinspires.ftc.teamcode.helpers.next
@@ -22,6 +24,8 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 
 @TeleOp(name = "Teleop")
@@ -108,13 +112,17 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
             val mag = direction.getLength()
             direction = Pose(mag * cos(angle), mag * sin(angle))
         }
+        var finalDrivePower = drivePower
+        if (controls.shoot) {
+            finalDrivePower = min(drivePower, 0.1)
+        }
         bot.mecanumBase?.setDrivePower(
             Pose(
                 vx = if (abs(direction.x) > 0.05) direction.x else 0.0,
                 vy = if (abs(direction.y) > 0.05) direction.y else 0.0,
                 omega = if (abs(controls.turn.toDouble()) > 0.05) controls.turn.toDouble() else 0.0,
             ),
-            drivePower,
+            finalDrivePower,
             Constants.Drive.MAX_MOTOR_VELOCITY_TPS
         )
     }
@@ -273,9 +281,11 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
         addTelemetryData("Pose", bot.pinpoint!!.pose, Verbose.DEBUG)
         addTelemetryData("Flywheel Target", manualFlywheelVelocity, Verbose.INFO)
         addTelemetryData("Flywheel Velocity", bot.flywheel?.getVelocity(), Verbose.INFO)
+//        addTelemetryData("Flywheel 1 Velcoity", bot.flywheel?.)
         addTelemetryData("Flywheel On", flywheelToggle.state, Verbose.INFO)
 //        addTelemetryData("Camera Aiming", cameraAiming, Verbose.INFO)
         addTelemetryData("Turret angle", bot.turret?.getAngle(), Verbose.INFO)
+        addTelemetryData("Turret error", abs((bot.turret?.targetAngle ?: 0.0) - (bot.turret?.getAngle() ?: 0.0)), Verbose.INFO)
 //        addTelemetryData("Error Degrees", errorDegrees, Verbose.DEBUG)
 
         addTelemetryData("Field Centric", fieldCentricToggle.state, Verbose.INFO)
@@ -294,6 +304,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
 
         val packet = TelemetryPacket()
         packet.put("Flywheel Velocity", bot.flywheel?.getVelocity())
+        packet.put("Turret error", MathUtils.wrap((bot.turret?.targetAngle ?: 0.0) - (bot.turret?.getAngle() ?: 0.0), Pair(-180.0, 180.0)))
 //        packet.put("Flywheel Power", bot.flywheel?.motor1?.power)
         dashboard.sendTelemetryPacket(packet)
     }

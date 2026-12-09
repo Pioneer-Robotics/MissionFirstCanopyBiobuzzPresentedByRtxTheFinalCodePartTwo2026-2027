@@ -1,0 +1,199 @@
+package org.firstinspires.ftc.teamcode.opmodes.auto
+
+import com.acmerobotics.dashboard.FtcDashboard
+import com.pedropathing.api.Paths.*
+import com.pedropathing.api.PoseFactory
+import com.pedropathing.follower.Follower
+import com.pedropathing.ivy.Command
+import com.pedropathing.ivy.Scheduler
+import com.pedropathing.ivy.Scheduler.schedule
+import com.pedropathing.ivy.commands.Commands.conditional
+import com.pedropathing.ivy.commands.Commands.instant
+import com.pedropathing.ivy.commands.Commands.waitMs
+import com.pedropathing.ivy.groups.Groups.parallel
+import com.pedropathing.ivy.groups.Groups.sequential
+import com.pedropathing.ivy.pedro.PedroCommands.follow
+import com.pedropathing.paths.Path
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import com.qualcomm.robotcore.eventloop.opmode.OpMode
+import org.firstinspires.ftc.teamcode.hardware.Camera
+import org.firstinspires.ftc.teamcode.hardware.DualFlywheel
+import org.firstinspires.ftc.teamcode.hardware.FlowerRamp
+import org.firstinspires.ftc.teamcode.hardware.Intake
+import org.firstinspires.ftc.teamcode.hardware.LED
+import org.firstinspires.ftc.teamcode.hardware.ReleaseServo
+import org.firstinspires.ftc.teamcode.hardware.Transfer
+import org.firstinspires.ftc.teamcode.hardware.Turret
+import org.firstinspires.ftc.teamcode.helpers.Chrono
+import org.firstinspires.ftc.teamcode.helpers.TransferData
+import org.firstinspires.ftc.teamcode.helpers.toPioneerPose
+import org.firstinspires.ftc.teamcode.helpers.withMaxVelocity
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants
+import org.firstinspires.ftc.teamcode.vision.AprilTag
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
+import kotlin.math.abs
+import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
+
+@Autonomous(name = "Partner Auto Far", group = "Autonomous")
+class PartnerAutoFar : OpMode() {
+
+    private lateinit var follower: Follower
+    private val poseFactory = PoseFactory.degrees()
+    private val chrono = Chrono(false)
+
+    // Hardware
+    var led: LED? = null
+    var turret: Turret? = null
+    var flywheel: DualFlywheel? = null
+    var intake: Intake? = null
+    var transfer: Transfer? = null
+    var releaseServo: ReleaseServo? = null
+    var flowerRamp: FlowerRamp? = null
+    var turretCamera: Camera? = null
+
+    // Points (viewed from the driver side of the field)
+    // Pedro uses +x as 0 degrees
+    // All units are inches and degrees
+    private val flowerWiggleDistance = 1.25
+    private val start = poseFactory.of(6.5, 60.5, 270.0)
+    private val flowerFar = poseFactory.of(12.5, 48.5, 180.0)
+    private val flowerClose = poseFactory.of(91.5, 12.5, 270.0)
+    private val park = poseFactory.of(16.0, 9.0, 270.0)
+    private val control1 = poseFactory.of(52.5, 60.0, 0.0) // Start to flower
+    private val control2 = poseFactory.of(24.0, 12.0, 0.0) // Far flower to close flower
+    private val control3 = poseFactory.of(96.0, 48.0, 0.0)
+    private val control4 = poseFactory.of(12.0, 48.0, 0.0) // Far flower to park
+    // Paths
+    private fun startToFlowerFar() = curve(start, control1, flowerFar).linear(start, flowerFar)
+    private fun flowerFarToFlowerClose() = curve(flowerFar, control2, control3, flowerClose).linear(flowerFar, flowerClose)
+    private fun flowerCloseToPark() = curve(flowerClose, control4, park).linear(flowerClose, park)
+
+    // Flower wiggle
+    private fun flowerFarWiggle1() = line(flowerFar, flowerFar + poseFactory.of(flowerWiggleDistance, 0.0, 0.0)).constant(flowerFar)
+    private fun flowerFarWiggle2() = line(flowerFar + poseFactory.of(flowerWiggleDistance, 0.0, 0.0), flowerFar).constant(flowerFar)
+    private fun flowerFarWiggle() = path(flowerFarWiggle1(), flowerFarWiggle2())
+
+    private fun flowerCloseWiggle1() = line(flowerClose, flowerClose + poseFactory.of(0.0, flowerWiggleDistance, 0.0)).constant(flowerClose)
+    private fun flowerCloseWiggle2() = line(flowerClose + poseFactory.of(0.0, flowerWiggleDistance, 0.0), flowerClose).constant(flowerClose)
+    private fun flowerCloseWiggle() = path(flowerCloseWiggle1(), flowerCloseWiggle2())
+
+
+    // Autonomous routine
+    fun autoRoutine(): Command = sequential(
+        waitMs(1250.0), // Wait for turret to aim
+        shoot(),
+        parallel(
+            sequential(
+                waitMs(750.0),
+                instant { flowerRamp?.down() },
+                instant { intake?.setPower(1.0) }
+            ),
+            follow(follower, startToFlowerFar()).withMaxVelocity(50.0),
+        ),
+        // Repeat as needed
+        follow(follower, flowerFarWiggle()),
+        follow(follower, flowerFarWiggle()),
+        follow(follower, flowerFarWiggle()),
+        follow(follower, flowerFarWiggle()),
+        // Wait a second for intake and shoot
+        waitMs(1000.0),
+        shoot(),
+        follow(follower, flowerFarToFlowerClose()),
+        // Repeat as needed
+        follow(follower, flowerCloseWiggle()),
+        follow(follower, flowerCloseWiggle()),
+        follow(follower, flowerCloseWiggle()),
+        follow(follower, flowerFarWiggle()),
+        // Go to park
+        parallel(
+            sequential(
+                waitMs(1000.0),
+                instant{ flowerRamp?.up() }
+            ),
+            follow(follower, flowerCloseToPark()),
+        ),
+        shoot()
+    )
+
+    override fun init() {
+        Scheduler.reset()
+        follower = Constants.create(hardwareMap)
+        follower.setPose(start)
+        follower.update()
+
+        // Create hardware objects
+        led = LED(hardwareMap).apply { init() }
+        turret = Turret(hardwareMap).apply { init() }
+        flywheel = DualFlywheel(hardwareMap).apply { init() }
+        intake = Intake(hardwareMap).apply { init() }
+        transfer = Transfer(hardwareMap).apply { init() }
+        releaseServo = ReleaseServo(hardwareMap).apply { init() }
+        flowerRamp = FlowerRamp(hardwareMap).apply { init() }
+        turretCamera =
+            Camera(hardwareMap, processors = arrayOf(AprilTag().processor)).apply { init() }
+
+        releaseServo?.close()
+        flowerRamp?.up()
+    }
+
+    override fun start() {
+        schedule(autoRoutine())
+        transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) // Enable transfer
+    }
+
+    override fun loop() {
+        // Update subsystems
+        chrono.update()
+        led?.update(chrono.dt)
+        turret?.update(chrono.dt)
+        flywheel?.update(chrono.dt)
+        intake?.update(chrono.dt)
+        transfer?.update(chrono.dt)
+        releaseServo?.update(chrono.dt)
+        flowerRamp?.update(chrono.dt)
+        turretCamera?.update(chrono.dt)
+        follower.update()
+
+        // Aim at hive
+        // Pedro uses +x as 0 degrees, aiming uses +y as 0 degrees (both counter-clockwise positive)
+        val robotPose = follower.pose().toPioneerPose()
+        val aimPose = robotPose.copy(theta = robotPose.theta - Math.PI / 2)
+        turret?.aimAtHive(aimPose)
+        flywheel?.shootAtHive(aimPose)
+
+        // Execute scheduler routine
+        Scheduler.execute()
+
+        telemetry.addData("x", follower.pose().x())
+        telemetry.addData("y", follower.pose().y())
+        telemetry.addData("heading", follower.pose().heading())
+
+        if (follower.currentPath() != null) {
+            telemetry.addData("Current path distance remaining", follower.distanceToEndpoint())
+            telemetry.addData("Path number", follower.pathIndex())
+        }
+
+        telemetry.update()
+
+        FtcDashboard.getInstance().telemetry.addData("Flywheel Velocity", flywheel?.getVelocity())
+        FtcDashboard.getInstance().telemetry.update()
+    }
+
+    override fun stop() {
+        TransferData.turretAngle = turret?.getAngle() ?: 0.0
+    }
+
+    // Pedro ivy commands
+    private fun shoot(): Command {
+        return sequential(
+            instant { transfer?.setPower(0.0) },
+            instant { releaseServo?.open() }, // Release shooter servo
+            waitMs(PioneerConstants.Turret.RELEASE_TIME_TORQUE.toDouble()), // Wait for servo
+            instant { transfer?.setPower(PioneerConstants.Transfer.SHOOT_POWER) },
+            waitMs(1000.0), // Wait for shooter
+            instant { releaseServo?.close() }, // Close shooter servo
+            instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) }
+        )
+    }
+}

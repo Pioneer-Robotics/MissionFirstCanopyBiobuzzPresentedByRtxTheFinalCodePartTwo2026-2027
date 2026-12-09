@@ -5,6 +5,7 @@ import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.biobuzz.Points
 import org.firstinspires.ftc.teamcode.helpers.MathUtils
 import org.firstinspires.ftc.teamcode.helpers.Pose
+import org.firstinspires.ftc.teamcode.helpers.TransferData
 import kotlin.math.PI
 import kotlin.math.atan2
 import org.firstinspires.ftc.teamcode.Constants.Turret as T
@@ -13,12 +14,21 @@ class Turret(
     private val hardwareMap: HardwareMap,
     private val servo1Name: String = Constants.HardwareNames.TURRET_SERVO_1,
     private val servo2Name: String = Constants.HardwareNames.TURRET_SERVO_2,
-    private val encoderName: String = Constants.HardwareNames.TRANSFER
+    private val encoderName: String = Constants.HardwareNames.TRANSFER,
+    private var startAngle: Double? = null
 ) : HardwareComponent {
 
     private lateinit var servoPair: CRServoPair
     private val minAngleDeg = T.MIN_ANGLE_DEG
     private val maxAngleDeg = T.MAX_ANGLE_DEG
+    var targetAngle = 0.0
+
+    init {
+        // Check for transfer data
+        if (startAngle == null) {
+            startAngle = TransferData.turretAngle
+        }
+    }
 
     override fun init() {
         servoPair = CRServoPair(hardwareMap, servo1Name, servo2Name, encoderName, true,
@@ -30,7 +40,8 @@ class Turret(
     }
 
     fun gotoAngle(angleDeg: Double) {
-        servoPair.setAngle(MathUtils.wrap(angleDeg, Pair(minAngleDeg, maxAngleDeg)))
+        val angle = angleDeg + startAngle!!
+        servoPair.setAngle(MathUtils.wrap(angle, Pair(minAngleDeg, maxAngleDeg)))
     }
 
     fun getAngle(): Double {
@@ -42,6 +53,7 @@ class Turret(
         val dy = goalPose.y - robotPose.y
 
         val turretAngle = (atan2(dy, dx) - robotPose.theta)*360.0/2.0/PI
+        targetAngle = turretAngle - 90
         gotoAngle(turretAngle - 90)
     }
 

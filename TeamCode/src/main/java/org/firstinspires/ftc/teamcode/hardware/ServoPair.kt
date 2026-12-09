@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.hardware
 
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.Servo
+import org.firstinspires.ftc.teamcode.helpers.MathUtils
 
 /**
  * Controls two linked servos as a single mechanism position.
@@ -13,18 +14,25 @@ class ServoPair(
     private val hardwareMap: HardwareMap,
     private val servo1Name: String,
     private val servo2Name: String,
+    private val servo1Range: Pair<Double, Double>,
+    private val servo2Range: Pair<Double, Double>,
     private val reversed: Boolean = true,
 ) : HardwareComponent {
     private lateinit var servo1: Servo
     private lateinit var servo2: Servo
 
-    // Assuming the servos have the same range and speed TODO
+    /** Normalized mechanism position, 0.0..1.0. */
     var position: Double
-        get() = servo1.position
+        get() {
+            val (min, max) = servo1Range
+            val span = max - min
+            return if (span == 0.0) 0.0 else ((servo1.position - min) / span).coerceIn(0.0, 1.0)
+        }
 
         set(value) {
-            servo1.position = value
-            servo2.position = if (reversed) 1.0-value else value
+            val p = value.coerceIn(0.0, 1.0)
+            servo1.position = MathUtils.lerp(servo1Range.first, servo1Range.second, p)
+            servo2.position = MathUtils.lerp(servo2Range.first, servo2Range.second, if (reversed) 1.0 - p else p)
         }
 
     override fun init() {
