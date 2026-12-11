@@ -55,11 +55,11 @@ class PartnerAutoFar : OpMode() {
     // Points (viewed from the driver side of the field)
     // Pedro uses +x as 0 degrees
     // All units are inches and degrees
-    private val flowerWiggleDistance = 1.25
-    private val start = poseFactory.of(6.5, 60.5, 270.0)
-    private val flowerFar = poseFactory.of(12.5, 48.5, 180.0)
-    private val flowerClose = poseFactory.of(91.5, 12.5, 270.0)
-    private val park = poseFactory.of(16.0, 9.0, 270.0)
+    private val flowerWiggleDistance = 4.0
+    private val start = poseFactory.of(6.0, 60.5, 270.0)
+    private val flowerFar = poseFactory.of(12.0, 48.5, 180.0)
+    private val flowerClose = poseFactory.of(91.5, 12.25, 270.0)
+    private val park = poseFactory.of(16.0, 11.0, 270.0)
     private val control1 = poseFactory.of(52.5, 60.0, 0.0) // Start to flower
     private val control2 = poseFactory.of(24.0, 12.0, 0.0) // Far flower to close flower
     private val control3 = poseFactory.of(96.0, 48.0, 0.0)
@@ -81,7 +81,7 @@ class PartnerAutoFar : OpMode() {
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
-        waitMs(1250.0), // Wait for turret to aim
+        waitMs(7500.0), // Wait for turret to aim
         shoot(),
         parallel(
             sequential(
@@ -89,27 +89,34 @@ class PartnerAutoFar : OpMode() {
                 instant { flowerRamp?.down() },
                 instant { intake?.setPower(1.0) }
             ),
-            follow(follower, startToFlowerFar()).withMaxVelocity(50.0),
+            follow(follower, startToFlowerFar()),
         ),
+        // Wait for pollen
+        waitMs(500.0),
         // Repeat as needed
         follow(follower, flowerFarWiggle()),
+        waitMs(250.0),
         follow(follower, flowerFarWiggle()),
+        waitMs(250.0),
         follow(follower, flowerFarWiggle()),
-        follow(follower, flowerFarWiggle()),
-        // Wait a second for intake and shoot
-        waitMs(1000.0),
+        // Wait a second for intake
+        waitMs(500.0),
         shoot(),
         follow(follower, flowerFarToFlowerClose()),
+        // Wait for pollen
+        waitMs(250.0),
         // Repeat as needed
         follow(follower, flowerCloseWiggle()),
+        waitMs(250.0),
         follow(follower, flowerCloseWiggle()),
+        waitMs(250.0),
         follow(follower, flowerCloseWiggle()),
-        follow(follower, flowerFarWiggle()),
         // Go to park
         parallel(
             sequential(
                 waitMs(1000.0),
-                instant{ flowerRamp?.up() }
+                instant{ flowerRamp?.up() },
+                instant { intake?.setPower(0.0) }
             ),
             follow(follower, flowerCloseToPark()),
         ),
@@ -117,6 +124,7 @@ class PartnerAutoFar : OpMode() {
     )
 
     override fun init() {
+        TransferData.reset()
         Scheduler.reset()
         follower = Constants.create(hardwareMap)
         follower.setPose(start)
@@ -182,6 +190,9 @@ class PartnerAutoFar : OpMode() {
 
     override fun stop() {
         TransferData.turretAngle = turret?.getAngle() ?: 0.0
+        val robotPose = follower.pose().toPioneerPose()
+        val robotPoseConverted = robotPose.copy(theta = robotPose.theta - Math.PI / 2)
+        TransferData.pose = robotPoseConverted
     }
 
     // Pedro ivy commands
@@ -191,7 +202,7 @@ class PartnerAutoFar : OpMode() {
             instant { releaseServo?.open() }, // Release shooter servo
             waitMs(PioneerConstants.Turret.RELEASE_TIME_TORQUE.toDouble()), // Wait for servo
             instant { transfer?.setPower(PioneerConstants.Transfer.SHOOT_POWER) },
-            waitMs(1000.0), // Wait for shooter
+            waitMs(750.0), // Wait for shooter
             instant { releaseServo?.close() }, // Close shooter servo
             instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) }
         )

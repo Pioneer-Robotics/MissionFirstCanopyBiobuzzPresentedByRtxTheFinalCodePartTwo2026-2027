@@ -96,8 +96,8 @@ object Constants {
     // -------- Pinpoint (odometry pods) --------
     object Pinpoint {
         // offsets from tracking point (in): +forward, +left
-        const val Y_POD_OFFSET_IN = -8.345687746062993
-        const val X_POD_OFFSET_IN = -2.5868753748615894
+        const val Y_POD_OFFSET_IN = -7.886326707254245
+        const val X_POD_OFFSET_IN = -4.222902312992126
 
         // encoder configuration. Y should increase left, X should increase forward
         @JvmField
@@ -215,20 +215,6 @@ object Constants {
         const val FLOWER_DOWN_2 = 0.77
     }
 
-    object TransferData {
-        fun reset() {
-            allianceColor = AllianceColor.NEUTRAL
-            pose = Pose()
-            turretMotorTicks = 0
-            spindexerMotorTicks = 0
-        }
-
-        var allianceColor = AllianceColor.NEUTRAL
-        var pose = Pose()
-        var turretMotorTicks = 0
-        var spindexerMotorTicks = 0
-    }
-
     @Config
     object Flywheel {
 
@@ -236,7 +222,7 @@ object Constants {
 
     object Transfer {
         const val LOAD_POWER = 1.0
-        const val SHOOT_POWER = 0.8
+        const val SHOOT_POWER = 0.75
         const val REVERSE_POWER = -1.0
 
         const val BREAK_BEAM_TIME_MS = 500.0

@@ -8,14 +8,11 @@ import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.Bot
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
-import org.firstinspires.ftc.teamcode.general.AllianceColor
 import org.firstinspires.ftc.teamcode.hardware.MecanumBase
 import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.Pose
-import org.firstinspires.ftc.teamcode.helpers.Toggle
-import org.firstinspires.ftc.teamcode.helpers.next
+import org.firstinspires.ftc.teamcode.helpers.TransferData
 import org.firstinspires.ftc.teamcode.localization.localizers.Pinpoint
-import org.firstinspires.ftc.teamcode.prism.Color
 
 /**
  * Shared OpMode base that wires bot lifecycle, bulk reads, follower updates, and telemetry.
@@ -58,8 +55,8 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
         updateTelemetry()
 
         // Transfer data
-        bot.allianceColor = Constants.TransferData.allianceColor
-//        bot.pinpoint?.reset(Constants.TransferData.pose)
+        bot.allianceColor = TransferData.allianceColor
+        bot.pinpoint?.reset(TransferData.pose)
     }
 
     final override fun init_loop() {
@@ -97,8 +94,9 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
 
     final override fun stop() {
         // Transfer data
-        Constants.TransferData.allianceColor = bot.allianceColor
-        Constants.TransferData.pose = bot.pinpoint?.pose ?: Pose()
+        TransferData.turretAngle = bot.turret?.getAngle() ?: 0.0
+        TransferData.allianceColor = bot.allianceColor
+        TransferData.pose = bot.pinpoint?.pose ?: Pose()
 
         bot.led?.clear()
         bot.mecanumBase?.stop() // Ensure motors are stopped

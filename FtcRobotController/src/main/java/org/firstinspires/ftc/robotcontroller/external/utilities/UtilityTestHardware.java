@@ -32,6 +32,7 @@ import com.qualcomm.robotcore.hardware.AnalogSensor;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareDevice;
@@ -105,8 +106,8 @@ public class UtilityTestHardware extends OpMode {
             HardwareDevice hardwareDevice = deviceList.get(numDevice).hardwareDevice;
             telemetry.addData("Device Type", hardwareDevice.getDeviceName());
             telemetry.addData("Connection Info", hardwareDevice.getConnectionInfo());
-            if (hardwareDevice instanceof DcMotor) {
-                testMotor((DcMotor) hardwareDevice);
+            if (hardwareDevice instanceof DcMotorEx) {
+                testMotor((DcMotorEx) hardwareDevice);
             } else if (hardwareDevice instanceof CRServo) {
                 testCRServo((CRServo) hardwareDevice);
             } else if (hardwareDevice instanceof Servo) {
@@ -137,11 +138,12 @@ public class UtilityTestHardware extends OpMode {
         }
     }
 
-    void testMotor(DcMotor motor) {
+    void testMotor(DcMotorEx motor) {
         telemetry.addData("Use Left joystick Y", "to set motor power");
         telemetry.addData("Use Right Bumper", "to set motor power to value");
         double power = -gamepad1.left_stick_y;
         telemetry.addData("Encoder", motor.getCurrentPosition());
+        telemetry.addData("Velocity", motor.getVelocity());
         telemetry.addData("Value", power);
         if (gamepad1.right_bumper) {
             telemetry.addData("Motor power set to", power);

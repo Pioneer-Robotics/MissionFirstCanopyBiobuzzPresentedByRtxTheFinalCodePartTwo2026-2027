@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.MathUtils
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.Toggle
+import org.firstinspires.ftc.teamcode.helpers.TransferData
 import org.firstinspires.ftc.teamcode.helpers.next
 import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.ControlProfile
@@ -77,7 +78,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
     }
 
     override fun onStart() {
-        if (!changedAllianceColor) bot.allianceColor = Constants.TransferData.allianceColor
+        if (!changedAllianceColor) bot.allianceColor = TransferData.allianceColor
     }
 
     override fun onLoop() {
@@ -113,9 +114,9 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
             direction = Pose(mag * cos(angle), mag * sin(angle))
         }
         var finalDrivePower = drivePower
-        if (controls.shoot) {
-            finalDrivePower = min(drivePower, 0.1)
-        }
+//        if (controls.shoot) {
+//            finalDrivePower = min(drivePower, 0.1)
+//        }
         bot.mecanumBase?.setDrivePower(
             Pose(
                 vx = if (abs(direction.x) > 0.05) direction.x else 0.0,

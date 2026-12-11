@@ -14,7 +14,7 @@ class Turret(
     private val hardwareMap: HardwareMap,
     private val servo1Name: String = Constants.HardwareNames.TURRET_SERVO_1,
     private val servo2Name: String = Constants.HardwareNames.TURRET_SERVO_2,
-    private val encoderName: String = Constants.HardwareNames.TRANSFER,
+    private val encoderName: String = Constants.HardwareNames.INTAKE,
     private var startAngle: Double? = null
 ) : HardwareComponent {
 
@@ -23,16 +23,17 @@ class Turret(
     private val maxAngleDeg = T.MAX_ANGLE_DEG
     var targetAngle = 0.0
 
-    init {
+    override fun init() {
         // Check for transfer data
         if (startAngle == null) {
             startAngle = TransferData.turretAngle
         }
-    }
 
-    override fun init() {
-        servoPair = CRServoPair(hardwareMap, servo1Name, servo2Name, encoderName, true,
-            pidConstants = arrayOf(T.kP, T.kI, T.kD)).apply { init() }
+        servoPair = CRServoPair(hardwareMap, servo1Name, servo2Name, encoderName,
+            reverseServo = true,
+            reverseEncoder = true,
+            pidConstants = arrayOf(T.kP, T.kI, T.kD)
+        ).apply { init() }
     }
 
     override fun update(dt: Double) {
@@ -40,12 +41,12 @@ class Turret(
     }
 
     fun gotoAngle(angleDeg: Double) {
-        val angle = angleDeg + startAngle!!
-        servoPair.setAngle(MathUtils.wrap(angle, Pair(minAngleDeg, maxAngleDeg)))
+        val target = MathUtils.wrap(angleDeg, Pair(minAngleDeg, maxAngleDeg))
+        servoPair.setAngle(target - startAngle!!)
     }
 
     fun getAngle(): Double {
-        return servoPair.angle
+        return servoPair.relativeAngle + startAngle!!
     }
 
     fun aimAtPos(robotPose: Pose, goalPose: Pose) {

@@ -127,7 +127,8 @@ class DualFlywheel(
     }
 
     private fun distToVel(dist: Double): Double {
-        return 7.45 * dist + 1695.85
+//        return 7.45 * dist + 1695.85
+        return 6.63064 * dist + 1727.45158
     }
 
     fun shootAtHive(robotPose: Pose) {

@@ -19,6 +19,7 @@ class CRServoPair(
     private val servo2Name: String,
     private val encoderName: String,
     private val reverseServo: Boolean = true,
+    private val reverseEncoder: Boolean = true,
     private val encoderResolution: Int = 20480, // Counts per revolution
     // TODO tune encoder resolution and pid
     private val pidConstants: Array<Double> = arrayOf(0.0001, 0.0, 0.0)
@@ -30,8 +31,14 @@ class CRServoPair(
     private lateinit var encoder: DcMotorEx
     private var targetTicks = 0
 
+    val encoderPosition: Double
+        get() = encoder.currentPosition * if (reverseEncoder) -1.0 else 1.0
+
+    val relativeAngle: Double
+        get() = encoderPosition * 360.0 / encoderResolution
+
     val angle: Double
-        get() = (encoder.currentPosition / encoderResolution.toDouble()).mod(1.0) * 360
+        get() = (encoderPosition / encoderResolution.toDouble()).mod(1.0) * 360
 
     override fun init() {
         servo1 = hardwareMap.get(CRServo::class.java, servo1Name)
@@ -59,8 +66,8 @@ class CRServoPair(
     }
 
     override fun update(dt: Double) {
-        val error = targetTicks - encoder.currentPosition
-        val correction = pid.update(error.toDouble(), dt)
+        val error = targetTicks - encoderPosition
+        val correction = pid.update(error, dt)
         setPower(-correction)
     }
 

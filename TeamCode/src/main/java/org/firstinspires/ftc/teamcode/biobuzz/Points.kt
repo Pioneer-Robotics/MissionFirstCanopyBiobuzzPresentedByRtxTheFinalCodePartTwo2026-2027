@@ -28,8 +28,8 @@ object Points {
 
     // Key positions on the field
     val ORIGIN = Pose(0.0, 0.0)
-    val LEFT_HIVE = Pose(57.0, 55.0)
-    val RIGHT_HIVE = Pose(88.0, 55.0)
+    val LEFT_HIVE = Pose(56.25, 57.5)
+    val RIGHT_HIVE = Pose(87.75, 57.5)
 
     val BOTTOM_LEFT_REACHABLE = Pose(8.5, 9.0)
 }
