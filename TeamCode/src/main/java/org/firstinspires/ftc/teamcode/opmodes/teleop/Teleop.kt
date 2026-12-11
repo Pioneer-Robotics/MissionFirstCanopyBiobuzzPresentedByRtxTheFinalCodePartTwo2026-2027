@@ -169,7 +169,13 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
 
     private fun handleResetOdo() {
         if (controls.resetOdoBottomLeft) {
-            bot.pinpoint?.reset(Constants.Misc.RESET_POSE)
+            bot.pinpoint?.reset(Constants.Misc.RESET_POSE_BL)
+        } else if (controls.resetBottomRight){
+            bot.pinpoint?.reset(Constants.Misc.RESET_POSE_BR)
+        } else if (controls.resetTopRight){
+            bot.pinpoint?.reset(Constants.Misc.RESET_POSE_TR)
+        } else if (controls.resetTopLeft){
+            bot.pinpoint?.reset(Constants.Misc.RESET_POSE_TL)
         }
     }
 

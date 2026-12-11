@@ -249,6 +249,9 @@ object Constants {
 
     object Misc {
         val VERBOSE_LEVEL = Verbose.DEBUG
-        val RESET_POSE = Points.BOTTOM_LEFT_REACHABLE
+        val RESET_POSE_BL = Points.BOTTOM_LEFT_REACHABLE
+        val RESET_POSE_BR = Points.BOTTOM_RIGHT_REACHABLE
+        val RESET_POSE_TL = Points.TOP_LEFT_REACHABLE
+        val RESET_POSE_TR = Points.TOP_RIGHT_REACHABLE
     }
 }
