@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
 
-import android.util.Half.abs
 import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
@@ -8,23 +7,18 @@ import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.general.AllianceColor
-import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.MathUtils
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.Toggle
 import org.firstinspires.ftc.teamcode.helpers.next
 import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.ControlProfile
-import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.ControlProfile1
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.SoloControlProfile
 import org.firstinspires.ftc.teamcode.prism.Color
-import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -174,7 +168,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
     }
 
     private fun handleResetOdo() {
-        if (controls.resetOdo) {
+        if (controls.resetOdoBottomLeft) {
             bot.pinpoint?.reset(Constants.Misc.RESET_POSE)
         }
     }

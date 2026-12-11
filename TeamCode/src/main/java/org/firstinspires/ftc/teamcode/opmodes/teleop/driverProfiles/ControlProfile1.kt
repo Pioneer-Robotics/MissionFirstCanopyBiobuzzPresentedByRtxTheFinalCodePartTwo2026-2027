@@ -20,7 +20,7 @@ class ControlProfile1(private val gamepad1: Gamepad, private val gamepad2: Gamep
     override val reverseAll get() = gamepad1.dpad_up
     override val reverseIntake get() = gamepad1.dpad_down
 
-    override val resetOdo get() = gamepad1.right_trigger > 0.5 && gamepad1.left_trigger > 0.5
+    override val resetOdoBottomLeft get() = gamepad1.right_trigger > 0.5 && gamepad1.left_trigger > 0.5
 
     override val flowerRamp get() = gamepad1.cross
 
@@ -37,4 +37,10 @@ class ControlProfile1(private val gamepad1: Gamepad, private val gamepad2: Gamep
     override val toggleFlywheel get() = gamepad2.circle
     override val incManFlywheel get() = gamepad2.dpadUpWasPressed()
     override val decManFlywheel get() = gamepad2.dpadDownWasPressed()
+
+    override val resetBottomRight get() = false
+    override val resetTopRight get() = false
+    override val resetTopLeft get() = false
+
+
 }

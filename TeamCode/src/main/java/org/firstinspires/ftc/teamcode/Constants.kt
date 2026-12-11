@@ -236,7 +236,7 @@ object Constants {
 
     object Transfer {
         const val LOAD_POWER = 1.0
-        const val SHOOT_POWER = 0.8
+        const val SHOOT_POWER = 0.7
         const val REVERSE_POWER = -1.0
 
         const val BREAK_BEAM_TIME_MS = 500.0

@@ -18,7 +18,7 @@ interface ControlProfile {
     val reverseAll: Boolean
     val reverseIntake: Boolean
 
-    val resetOdo: Boolean
+    val resetOdoBottomLeft: Boolean
 
     val flowerRamp: Boolean
 
@@ -35,4 +35,9 @@ interface ControlProfile {
     val toggleAutoFlywheel: Boolean
     val incManFlywheel: Boolean
     val decManFlywheel: Boolean
+
+    //Resets
+    val resetBottomRight: Boolean
+    val resetTopRight: Boolean
+    val resetTopLeft: Boolean
 }
