@@ -32,4 +32,7 @@ object Points {
     val RIGHT_HIVE = Pose(87.75, 57.5)
 
     val BOTTOM_LEFT_REACHABLE = Pose(8.5, 9.0)
+    val BOTTOM_RIGHT_REACHABLE = Pose(135.5, 9.0)
+    val TOP_RIGHT_REACHABLE = Pose(135.5, 135.0)
+    val TOP_LEFT_REACHABLE = Pose(8.5, 135.0)
 }
