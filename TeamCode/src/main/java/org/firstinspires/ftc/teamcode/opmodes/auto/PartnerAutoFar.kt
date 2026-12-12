@@ -7,13 +7,13 @@ import com.pedropathing.follower.Follower
 import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.Scheduler
 import com.pedropathing.ivy.Scheduler.schedule
-import com.pedropathing.ivy.commands.Commands.conditional
 import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.commands.Commands.waitMs
+import com.pedropathing.ivy.commands.Commands.waitUntil
 import com.pedropathing.ivy.groups.Groups.parallel
+import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
-import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.hardware.Camera
@@ -27,12 +27,10 @@ import org.firstinspires.ftc.teamcode.hardware.Turret
 import org.firstinspires.ftc.teamcode.helpers.Chrono
 import org.firstinspires.ftc.teamcode.helpers.TransferData
 import org.firstinspires.ftc.teamcode.helpers.toPioneerPose
-import org.firstinspires.ftc.teamcode.helpers.withMaxVelocity
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants
 import org.firstinspires.ftc.teamcode.vision.AprilTag
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
-import kotlin.math.abs
 import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
 
 @Autonomous(name = "Partner Auto Far", group = "Autonomous")
@@ -51,6 +49,14 @@ class PartnerAutoFar : OpMode() {
     var releaseServo: ReleaseServo? = null
     var flowerRamp: FlowerRamp? = null
     var turretCamera: Camera? = null
+
+    // Hive tip tracking
+    private val tippedDetections = ArrayDeque<Boolean>()
+    private val detectionWindow = 25 // Store last N sightings
+    private val minDetections = 15 // Min amount of detections required
+    private var lastDetectionTime = System.nanoTime()
+    private val minAimTimeMs = 1000.0 // Always give the turret/flywheel at least this long
+    private val hiveTimeoutMs = 10000.0 // Stop waiting after this long (on top of minAimTimeMs)
 
     // Points (viewed from the driver side of the field)
     // Pedro uses +x as 0 degrees
@@ -81,7 +87,7 @@ class PartnerAutoFar : OpMode() {
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
-        waitMs(7500.0), // Wait for turret to aim
+        waitForHiveTip(),
         shoot(),
         parallel(
             sequential(
@@ -162,6 +168,7 @@ class PartnerAutoFar : OpMode() {
         flowerRamp?.update(chrono.dt)
         turretCamera?.update(chrono.dt)
         follower.update()
+        updateHiveVision()
 
         // Aim at hive
         // Pedro uses +x as 0 degrees, aiming uses +y as 0 degrees (both counter-clockwise positive)
@@ -176,6 +183,7 @@ class PartnerAutoFar : OpMode() {
         telemetry.addData("x", follower.pose().x())
         telemetry.addData("y", follower.pose().y())
         telemetry.addData("heading", follower.pose().heading())
+        telemetry.addData("Hive Tipped", hiveIsTipped())
 
         if (follower.currentPath() != null) {
             telemetry.addData("Current path distance remaining", follower.distanceToEndpoint())
@@ -195,7 +203,39 @@ class PartnerAutoFar : OpMode() {
         TransferData.pose = robotPoseConverted
     }
 
+    // Hive vision
+    private fun updateHiveVision() {
+        val detections = turretCamera?.getProcessor<AprilTagProcessor>()?.detections ?: return
+        for (detection in detections) {
+            if (detection is AprilTagClusterDetection) {
+                if (!detection.metadata.name.contains("SCORING")) continue // Check the other clusters
+                tippedDetections.addLast(detection.ftcPose.pitch > 0.0)
+                telemetry.addData("Pitch", detection.ftcPose.pitch)
+                lastDetectionTime = System.nanoTime()
+                while (tippedDetections.size > detectionWindow) tippedDetections.removeFirst()
+                break
+            }
+        }
+    }
+
+    // Is the hive in a scorable position?
+    private fun hiveIsTipped(): Boolean {
+        if ((System.nanoTime() - lastDetectionTime) > 1e9) return false // too long since last detection (1s)
+        if (tippedDetections.size < minDetections) return false // not enough data, not tipped
+        return tippedDetections.count { it } > tippedDetections.size / 2 // majority wins
+    }
+
     // Pedro ivy commands
+    private fun waitForHiveTip(): Command {
+        return sequential(
+            waitMs(minAimTimeMs),
+            race(
+                waitUntil { hiveIsTipped() },
+                waitMs(hiveTimeoutMs) // Fallback so a missed tag doesn't stall the whole auto
+            )
+        )
+    }
+
     private fun shoot(): Command {
         return sequential(
             instant { transfer?.setPower(0.0) },
