@@ -42,5 +42,6 @@ class ControlProfile1(private val gamepad1: Gamepad, private val gamepad2: Gamep
     override val resetTopRight get() = false
     override val resetTopLeft get() = false
 
-
+    override val resetX get() = false
+    override val resetY get() = false
 }

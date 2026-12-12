@@ -89,6 +89,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
         updateTurretToggle()
         handleTurret()
         handleShoot()
+        handleLED()
 
         // Add telemetry data
         handleTelemetry()
@@ -98,12 +99,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
     private fun drive() {
         var direction = Pose(controls.strafe.toDouble(), -controls.drive.toDouble())
         if (fieldCentricToggle.state) {
-            var angle = atan2(direction.y, direction.x) - bot.pinpoint?.pose!!.theta
-            angle += when (bot.allianceColor) {
-                AllianceColor.BLUE -> PI/2
-                AllianceColor.RED -> -PI/2
-                AllianceColor.NEUTRAL -> 0.0
-            }
+            val angle = atan2(direction.y, direction.x) - bot.pinpoint?.pose!!.theta
             val mag = direction.getLength()
             direction = Pose(mag * cos(angle), mag * sin(angle))
         }
@@ -177,6 +173,19 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
             bot.pinpoint?.reset(Constants.Misc.RESET_POSE_TR)
         } else if (controls.resetTopLeft){
             bot.pinpoint?.reset(Constants.Misc.RESET_POSE_TL)
+        }
+
+        if (controls.resetY) {
+            bot.pinpoint?.reset(bot.pinpoint?.pose?.copy(
+                y = Constants.Misc.RESET_POSE_BL.y,
+                theta = Constants.Misc.RESET_POSE_BL.theta
+            ) ?: Constants.Misc.RESET_POSE_BL)
+        }
+        if (controls.resetX) {
+            bot.pinpoint?.reset(bot.pinpoint?.pose?.copy(
+                x = Constants.Misc.RESET_POSE_BL.x,
+                theta = Constants.Misc.RESET_POSE_BL.theta
+            ) ?: Constants.Misc.RESET_POSE_BL)
         }
     }
 
@@ -277,12 +286,27 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
         }
     }
 
+    private fun handleLED() {
+        if (bot.breakBeam?.state == true) {
+            bot.led?.setColor(Color.GREEN)
+        } else {
+            bot.led?.setColor(
+                when(bot.allianceColor) {
+                    AllianceColor.RED -> Color.RED
+                    AllianceColor.BLUE -> Color.BLUE
+                    AllianceColor.NEUTRAL -> Color.PURPLE
+                }
+            )
+        }
+    }
+
     private fun handleTelemetry() {
         addTelemetryData("Drive Power", drivePower, Verbose.INFO)
         addTelemetryData("Pose", bot.pinpoint!!.pose, Verbose.DEBUG)
         addTelemetryData("Flywheel Target", manualFlywheelVelocity, Verbose.INFO)
         addTelemetryData("Flywheel Velocity", bot.flywheel?.getVelocity(), Verbose.INFO)
-//        addTelemetryData("Flywheel 1 Velcoity", bot.flywheel?.)
+        addTelemetryData("Flywheel Velocity 1", bot.flywheel?.getVelocities()?.first, Verbose.INFO)
+        addTelemetryData("Flywheel Velocity 2", bot.flywheel?.getVelocities()?.second, Verbose.INFO)
         addTelemetryData("Flywheel On", flywheelToggle.state, Verbose.INFO)
 //        addTelemetryData("Camera Aiming", cameraAiming, Verbose.INFO)
         addTelemetryData("Turret angle", bot.turret?.getAngle(), Verbose.INFO)

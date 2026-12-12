@@ -19,6 +19,8 @@ interface ControlProfile {
     val reverseIntake: Boolean
 
     val resetOdoBottomLeft: Boolean
+    val resetY: Boolean
+    val resetX: Boolean
 
     val flowerRamp: Boolean
 

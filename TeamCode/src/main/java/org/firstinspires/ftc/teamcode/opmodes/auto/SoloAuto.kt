@@ -62,21 +62,22 @@ class SoloAuto : OpMode() {
 
     // Points (viewed from the driver side of the field)
     // Pedro uses +x as 0 degrees
-    private val start = poseFactory.of(130.0, 27.0, 270.0)
+    private val start = poseFactory.of(130.0, 51.0, 270.0)
     private val collect = poseFactory.of(129.5, 5.75, 270.0)
     private val shootFar = poseFactory.of(15.0, 24.0, 180.0)
     private val shootFar2 = poseFactory.of(27.0, 60.0, 180.0)
     private val shootClose = poseFactory.of(124.0, 60.0, 180.0)
-    private val flowerFar = poseFactory.of(10.5, 45.0, 180.0)
+    private val flowerFar = poseFactory.of(10.5,45.0, 180.0)
     private val prepFlowerClose = poseFactory.of(96.0, 27.0, 270.0)
     private val flowerClose = poseFactory.of(92.0, 10.5, 270.0)
     private val park1 = poseFactory.of(24.0, 10.0, 90.0)
-    private val park2 = poseFactory.of(54.0, 10.0, 90.0)
+    private val park2 = poseFactory.of(43.0, 13.0, 180.0)
     private val control1 = poseFactory.of(122.0, 48.0, 90.0)
     private val control2 = poseFactory.of(27.0, 7.0, 90.0)
     private val control3 = poseFactory.of(24.0, 24.0, 90.0)
     private val control4 = poseFactory.of(120.0, 24.0, 90.0)
     private val control5 = poseFactory.of(36.0, 48.0, 90.0)
+    private val control6 = poseFactory.of(60.0, 30.0, 90.0)
 
     // Paths
     fun startToCollect(): Path = line(start, collect).constant(start)
@@ -95,58 +96,26 @@ class SoloAuto : OpMode() {
     fun closeFlowerWiggle1(): Path = line(flowerClose, flowerClose + poseFactory.of(0.0, 2.0, 0.0)).constant(flowerClose)
     fun closeFlowerWiggle2(): Path = line(flowerClose + poseFactory.of(0.0, 2.0, 0.0), flowerClose).constant(flowerClose)
     fun closeFlowerWiggle(): Path = path(closeFlowerWiggle1(), closeFlowerWiggle2())
+    fun collectToPark(): Path = curve(collect, control6, park2).constant(collect)
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
-        waitMs(1250.0), // Wait for turret to aim
+        instant { flywheel?.setVelocity(2000.0) },
+        waitMs(1500.0), // Wait for turret to aim
         shoot(),
         instant { intake?.setPower(1.0) },
+        instant { flywheel?.setVelocity(2150.0) },
         follow(follower, startToCollect()).withMaxVelocity(15.0),
         waitMs(100.0),
         instant { intake?.setPower(0.0) },
-        follow(follower, collectToShootFar()),
-        instant { flowerRamp?.down() },
-        waitMs(1000.0), // Wait for turret to aim
-        shoot(),
-        instant { intake?.setPower(1.0) },
-        instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) },
-        follow(follower, shootFarToFlowerFar()).withMaxVelocity(40.0),
-        follow(follower, farFlowerWiggle()).withMaxVelocity(40.0), // Wiggle wiggle wiggle
-        follow(follower, farFlowerWiggle()).withMaxVelocity(40.0),
-        follow(follower, farFlowerWiggle()).withMaxVelocity(40.0),
-        shoot(),
-        waitMs(1000.0), // Wait for flower intake and shooting
-        instant { intake?.setPower(1.0) },
-        instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) },
-        follow(follower, flowerFarToFlowerClose()),
-        follow(follower, closeFlowerWiggle()), // Wiggle wiggle wiggle
-        follow(follower, closeFlowerWiggle()),
-        follow(follower, closeFlowerWiggle()),
-        waitMs(2000.0), // Wait for flower intake
-        parallel(
-            follow(follower, flowerCloseToShootClose()),
-            sequential(
-                waitMs(2000.0),
-                instant { flowerRamp?.up() }
-            )
-        ),
-        // Is hive tipped?
-        conditional(
-            { hiveIsTipped() },
-            sequential(
-                shoot(),
-                follow(follower, shootCloseToPark()),
-            ),
-            sequential(
-                follow(follower, shootCloseToShootFar()),
-                shoot(),
-                follow(follower, shootFarToPark()),
-            )
-        ),
+//        shoot(),
+        follow(follower, collectToPark())
     )
 
     override fun init() {
         Scheduler.reset()
+        TransferData.reset()
+
         follower = Constants.create(hardwareMap)
         follower.setPose(start)
         follower.update()
@@ -189,7 +158,7 @@ class SoloAuto : OpMode() {
         val robotPose = follower.pose().toPioneerPose()
         val aimPose = robotPose.copy(theta = robotPose.theta - Math.PI / 2)
         turret?.aimAtHive(aimPose)
-        flywheel?.shootAtHive(aimPose)
+//        flywheel?.shootAtHive(aimPose)
 
         // Update hive vision
         updateHiveVision()
@@ -215,6 +184,9 @@ class SoloAuto : OpMode() {
 
     override fun stop() {
         TransferData.turretAngle = turret?.getAngle() ?: 0.0
+        val robotPose = follower.pose().toPioneerPose()
+        val robotPoseConverted = robotPose.copy(theta = robotPose.theta - Math.PI / 2)
+        TransferData.pose = robotPoseConverted
     }
 
     // Pedro ivy commands

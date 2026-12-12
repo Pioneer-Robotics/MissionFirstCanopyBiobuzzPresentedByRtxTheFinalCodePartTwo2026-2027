@@ -26,7 +26,7 @@ class DualFlywheel(
 
     private var bangBang = true
     private var on = false // For bang bang
-    private var bangBangTolerancePercent = 0.025
+    private var bangBangTolerancePercent = 0.01
 
     private var targetVelocity = 0.0
 
@@ -66,13 +66,13 @@ class DualFlywheel(
         val power = if (error > targetVelocity * bangBangTolerancePercent) {
             1.0 // far below target: full power for fast recovery
         } else {
-            // near or above target: feedforward + P on the shared average
+            // near or above target: feedforward + P on the average
             val correction = motor1PID.update(error, dt)
             (F * targetVelocity + correction).coerceIn(0.0, 1.0)
         }
 
         motor1.power = power
-        motor2.power = power
+        motor2.power = -power
 
 //        if (bangBang) {
 //            // Handle zero target case
@@ -124,6 +124,10 @@ class DualFlywheel(
 
     fun usePID() {
         bangBang = false
+    }
+
+    fun getVelocities(): Pair<Double, Double> {
+        return Pair(motor1.velocity, motor2.velocity)
     }
 
     private fun distToVel(dist: Double): Double {
