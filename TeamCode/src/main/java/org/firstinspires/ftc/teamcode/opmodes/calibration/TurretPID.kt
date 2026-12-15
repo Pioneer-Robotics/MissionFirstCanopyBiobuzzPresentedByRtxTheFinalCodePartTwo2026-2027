@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes.teleop
+package org.firstinspires.ftc.teamcode.opmodes.calibration
 
 import com.acmerobotics.dashboard.FtcDashboard
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.hardware.Turret
 import org.firstinspires.ftc.teamcode.helpers.Chrono
 import kotlin.time.DurationUnit
 
-@TeleOp(name = "Turret PID")
+@TeleOp(name = "Turret PID", group = "Calibration")
 class TurretPID: OpMode() {
     lateinit var turret: Turret
     val chrono = Chrono(false, units = DurationUnit.MILLISECONDS)

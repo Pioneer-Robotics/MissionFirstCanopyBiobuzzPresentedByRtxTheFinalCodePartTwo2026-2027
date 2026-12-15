@@ -1,9 +1,8 @@
-package org.firstinspires.ftc.teamcode.opmodes.calibration
+package org.firstinspires.ftc.teamcode.opmodes.utility
 
 import com.acmerobotics.dashboard.FtcDashboard
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.hardware.DualFlywheel
 import org.firstinspires.ftc.teamcode.hardware.Transfer
@@ -11,7 +10,7 @@ import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.Toggle
 import org.firstinspires.ftc.teamcode.helpers.next
 
-@TeleOp
+@TeleOp(name = "Double Flywheel Test", group = "Utility")
 class DoubleFlywheelTest : OpMode() {
 
     private lateinit var flywheel: DualFlywheel

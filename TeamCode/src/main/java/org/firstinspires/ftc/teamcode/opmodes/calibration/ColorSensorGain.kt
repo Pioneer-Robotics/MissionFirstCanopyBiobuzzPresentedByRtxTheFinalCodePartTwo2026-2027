@@ -4,8 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.hardware.RevColorSensor
 
-//@Disabled
-@TeleOp(name = "Color Sensor Gain Calibration")
+@TeleOp(name = "Color Sensor Gain Calibration", group = "Calibration")
 class ColorSensorGain : OpMode() {
     private lateinit var sensor: RevColorSensor
     private var gain: Float = 3.0f

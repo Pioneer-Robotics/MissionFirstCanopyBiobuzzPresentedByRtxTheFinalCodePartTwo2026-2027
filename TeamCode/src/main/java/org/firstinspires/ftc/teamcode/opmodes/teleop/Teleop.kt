@@ -16,14 +16,12 @@ import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.ControlProfile
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.SoloControlProfile
 import org.firstinspires.ftc.teamcode.prism.Color
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.sin
 
-@TeleOp(name = "Teleop")
+@TeleOp(name = "Teleop", group = "Teleop")
 class Teleop: BaseOpMode(BotType.COMP_BOT) {
     private val allianceToggle = Toggle(false)
     private var changedAllianceColor = false

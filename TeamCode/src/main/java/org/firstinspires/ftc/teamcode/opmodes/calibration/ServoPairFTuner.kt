@@ -4,9 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.Constants.Turret
 import org.firstinspires.ftc.teamcode.hardware.CRServoPair
-import org.firstinspires.ftc.teamcode.helpers.Chrono
 
-@TeleOp
+@TeleOp(name = "Servo Pair F", group = "Calibration")
 class ServoPairFTuner: OpMode() {
     lateinit var servoPair: CRServoPair
 

@@ -7,16 +7,15 @@ import com.pedropathing.follower.Follower
 import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.Scheduler
 import com.pedropathing.ivy.Scheduler.schedule
-import com.pedropathing.ivy.commands.Commands.conditional
 import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.commands.Commands.waitMs
+import com.pedropathing.ivy.commands.Commands.waitUntil
 import com.pedropathing.ivy.groups.Groups.parallel
+import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
-import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
-import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.hardware.Camera
 import org.firstinspires.ftc.teamcode.hardware.DualFlywheel
 import org.firstinspires.ftc.teamcode.hardware.FlowerRamp
@@ -28,21 +27,18 @@ import org.firstinspires.ftc.teamcode.hardware.Turret
 import org.firstinspires.ftc.teamcode.helpers.Chrono
 import org.firstinspires.ftc.teamcode.helpers.TransferData
 import org.firstinspires.ftc.teamcode.helpers.toPioneerPose
-import org.firstinspires.ftc.teamcode.helpers.withMaxVelocity
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants
 import org.firstinspires.ftc.teamcode.vision.AprilTag
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
-import kotlin.math.abs
 import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
 
-@Autonomous(name = "Solo Auto", group = "Autonomous")
-class PartnerAutoClose : OpMode() {
+@Autonomous(name = "Far Auto", group = "Autonomous")
+class FarAuto : OpMode() {
 
     private lateinit var follower: Follower
     private val poseFactory = PoseFactory.degrees()
     private val chrono = Chrono(false)
-    private val runTimer = ElapsedTime()
 
     // Hardware
     var led: LED? = null
@@ -56,42 +52,86 @@ class PartnerAutoClose : OpMode() {
 
     // Hive tip tracking
     private val tippedDetections = ArrayDeque<Boolean>()
-    private val detectionWindow = 20 // Store last N sightings
-    private val minDetections = 5 // Min amount of detections required
+    private val detectionWindow = 25 // Store last N sightings
+    private val minDetections = 15 // Min amount of detections required
     private var lastDetectionTime = System.nanoTime()
+    private val minAimTimeMs = 1000.0 // Always give the turret/flywheel at least this long
+    private val hiveTimeoutMs = 10000.0 // Stop waiting after this long (on top of minAimTimeMs)
 
     // Points (viewed from the driver side of the field)
     // Pedro uses +x as 0 degrees
-    private val start = poseFactory.of(130.0, 51.0, 270.0)
-    private val collect = poseFactory.of(129.5, 5.75, 270.0)
-    private val shootFar = poseFactory.of(15.0, 51.0, 180.0)
-    private val park = poseFactory.of(43.0, 13.0, 180.0)
-    private val control1 = poseFactory.of(96.0, 96.0, 0.0)
-
+    // All units are inches and degrees
+    private val flowerWiggleDistance = 4.0
+    private val start = poseFactory.of(6.0, 60.5, 270.0)
+    private val flowerFar = poseFactory.of(12.0, 48.5, 180.0)
+    private val flowerClose = poseFactory.of(91.5, 12.25, 270.0)
+    private val park = poseFactory.of(16.0, 11.0, 270.0)
+    private val control1 = poseFactory.of(52.5, 60.0, 0.0) // Start to flower
+    private val control2 = poseFactory.of(24.0, 12.0, 0.0) // Far flower to close flower
+    private val control3 = poseFactory.of(96.0, 48.0, 0.0)
+    private val control4 = poseFactory.of(12.0, 48.0, 0.0) // Far flower to park
     // Paths
-    fun startToCollect(): Path = line(start, collect).constant(start)
-    fun collectToShoot(): Path = curve(collect, control1, shootFar).linear(collect, shootFar)
-    fun shootToPark(): Path = line(shootFar, park).constant(shootFar)
+    private fun startToFlowerFar() = curve(start, control1, flowerFar).linear(start, flowerFar)
+    private fun flowerFarToFlowerClose() = curve(flowerFar, control2, control3, flowerClose).linear(flowerFar, flowerClose)
+    private fun flowerCloseToPark() = curve(flowerClose, control4, park).linear(flowerClose, park)
+
+    // Flower wiggle
+    private fun flowerFarWiggle1() = line(flowerFar, flowerFar + poseFactory.of(flowerWiggleDistance, 0.0, 0.0)).constant(flowerFar)
+    private fun flowerFarWiggle2() = line(flowerFar + poseFactory.of(flowerWiggleDistance, 0.0, 0.0), flowerFar).constant(flowerFar)
+    private fun flowerFarWiggle() = path(flowerFarWiggle1(), flowerFarWiggle2())
+
+    private fun flowerCloseWiggle1() = line(flowerClose, flowerClose + poseFactory.of(0.0, flowerWiggleDistance, 0.0)).constant(flowerClose)
+    private fun flowerCloseWiggle2() = line(flowerClose + poseFactory.of(0.0, flowerWiggleDistance, 0.0), flowerClose).constant(flowerClose)
+    private fun flowerCloseWiggle() = path(flowerCloseWiggle1(), flowerCloseWiggle2())
+
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
-        instant { flywheel?.setVelocity(2000.0) },
-        waitMs(1500.0), // Wait for turret to aim
+        waitForHiveTip(),
         shoot(),
-        instant { intake?.setPower(1.0) },
-        instant { flywheel?.setVelocity(2000.0) },
-        follow(follower, startToCollect()).withMaxVelocity(15.0),
-        waitMs(100.0),
-        instant { intake?.setPower(0.0) },
-        follow(follower, collectToShoot()),
+        parallel(
+            sequential(
+                waitMs(750.0),
+                instant { flowerRamp?.down() },
+                instant { intake?.setPower(1.0) }
+            ),
+            follow(follower, startToFlowerFar()),
+        ),
+        // Wait for pollen
+        waitMs(500.0),
+        // Repeat as needed
+        follow(follower, flowerFarWiggle()),
+        waitMs(250.0),
+        follow(follower, flowerFarWiggle()),
+        waitMs(250.0),
+        follow(follower, flowerFarWiggle()),
+        // Wait a second for intake
+        waitMs(500.0),
         shoot(),
-        follow(follower, shootToPark())
+        follow(follower, flowerFarToFlowerClose()),
+        // Wait for pollen
+        waitMs(250.0),
+        // Repeat as needed
+        follow(follower, flowerCloseWiggle()),
+        waitMs(250.0),
+        follow(follower, flowerCloseWiggle()),
+        waitMs(250.0),
+        follow(follower, flowerCloseWiggle()),
+        // Go to park
+        parallel(
+            sequential(
+                waitMs(1000.0),
+                instant{ flowerRamp?.up() },
+                instant { intake?.setPower(0.0) }
+            ),
+            follow(follower, flowerCloseToPark()),
+        ),
+        shoot()
     )
 
     override fun init() {
-        Scheduler.reset()
         TransferData.reset()
-
+        Scheduler.reset()
         follower = Constants.create(hardwareMap)
         follower.setPose(start)
         follower.update()
@@ -104,7 +144,8 @@ class PartnerAutoClose : OpMode() {
         transfer = Transfer(hardwareMap).apply { init() }
         releaseServo = ReleaseServo(hardwareMap).apply { init() }
         flowerRamp = FlowerRamp(hardwareMap).apply { init() }
-        turretCamera = Camera(hardwareMap, processors = arrayOf(AprilTag().processor)).apply { init() }
+        turretCamera =
+            Camera(hardwareMap, processors = arrayOf(AprilTag().processor)).apply { init() }
 
         releaseServo?.close()
         flowerRamp?.up()
@@ -113,7 +154,6 @@ class PartnerAutoClose : OpMode() {
     override fun start() {
         schedule(autoRoutine())
         transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) // Enable transfer
-        runTimer.reset()
     }
 
     override fun loop() {
@@ -128,16 +168,14 @@ class PartnerAutoClose : OpMode() {
         flowerRamp?.update(chrono.dt)
         turretCamera?.update(chrono.dt)
         follower.update()
+        updateHiveVision()
 
         // Aim at hive
         // Pedro uses +x as 0 degrees, aiming uses +y as 0 degrees (both counter-clockwise positive)
         val robotPose = follower.pose().toPioneerPose()
         val aimPose = robotPose.copy(theta = robotPose.theta - Math.PI / 2)
         turret?.aimAtHive(aimPose)
-//        flywheel?.shootAtHive(aimPose)
-
-        // Update hive vision
-        updateHiveVision()
+        flywheel?.shootAtHive(aimPose)
 
         // Execute scheduler routine
         Scheduler.execute()
@@ -145,13 +183,13 @@ class PartnerAutoClose : OpMode() {
         telemetry.addData("x", follower.pose().x())
         telemetry.addData("y", follower.pose().y())
         telemetry.addData("heading", follower.pose().heading())
+        telemetry.addData("Hive Tipped", hiveIsTipped())
 
         if (follower.currentPath() != null) {
             telemetry.addData("Current path distance remaining", follower.distanceToEndpoint())
             telemetry.addData("Path number", follower.pathIndex())
         }
 
-        telemetry.addData("Hive tipped", hiveIsTipped())
         telemetry.update()
 
         FtcDashboard.getInstance().telemetry.addData("Flywheel Velocity", flywheel?.getVelocity())
@@ -165,24 +203,14 @@ class PartnerAutoClose : OpMode() {
         TransferData.pose = robotPoseConverted
     }
 
-    // Pedro ivy commands
-    private fun shoot(): Command {
-        return sequential(
-            instant { transfer?.setPower(0.0) },
-            instant { releaseServo?.open() }, // Release shooter servo
-            waitMs(PioneerConstants.Turret.RELEASE_TIME_TORQUE.toDouble()), // Wait for servo
-            instant { transfer?.setPower(PioneerConstants.Transfer.SHOOT_POWER) },
-            waitMs(1000.0), // Wait for shooter
-            instant { releaseServo?.close() }, // Close shooter servo
-            instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) }
-        )
-    }
-
+    // Hive vision
     private fun updateHiveVision() {
         val detections = turretCamera?.getProcessor<AprilTagProcessor>()?.detections ?: return
         for (detection in detections) {
             if (detection is AprilTagClusterDetection) {
-                tippedDetections.addLast(abs(detection.ftcPose.roll) < 90.0)
+//                if (!detection.metadata.name.contains("SCORING")) continue // Check the other clusters
+                tippedDetections.addLast(detection.ftcPose.pitch > -20.0)
+                telemetry.addData("Pitch", detection.ftcPose.pitch)
                 lastDetectionTime = System.nanoTime()
                 while (tippedDetections.size > detectionWindow) tippedDetections.removeFirst()
                 break
@@ -192,8 +220,31 @@ class PartnerAutoClose : OpMode() {
 
     // Is the hive in a scorable position?
     private fun hiveIsTipped(): Boolean {
-        if ((System.nanoTime() - lastDetectionTime) > 1e9) return false // too long since last detection
+        if ((System.nanoTime() - lastDetectionTime) > 1e9) return false // too long since last detection (1s)
         if (tippedDetections.size < minDetections) return false // not enough data, not tipped
         return tippedDetections.count { it } > tippedDetections.size / 2 // majority wins
+    }
+
+    // Pedro ivy commands
+    private fun waitForHiveTip(): Command {
+        return sequential(
+            waitMs(minAimTimeMs),
+            race(
+                waitUntil { hiveIsTipped() },
+                waitMs(hiveTimeoutMs) // Fallback so a missed tag doesn't stall the whole auto
+            )
+        )
+    }
+
+    private fun shoot(): Command {
+        return sequential(
+            instant { transfer?.setPower(0.0) },
+            instant { releaseServo?.open() }, // Release shooter servo
+            waitMs(PioneerConstants.Turret.RELEASE_TIME_TORQUE.toDouble()), // Wait for servo
+            instant { transfer?.setPower(PioneerConstants.Transfer.SHOOT_POWER) },
+            waitMs(750.0), // Wait for shooter
+            instant { releaseServo?.close() }, // Close shooter servo
+            instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) }
+        )
     }
 }

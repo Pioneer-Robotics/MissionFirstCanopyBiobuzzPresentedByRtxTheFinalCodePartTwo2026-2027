@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes.calibration
+package org.firstinspires.ftc.teamcode.opmodes.utility
 
 import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
@@ -31,8 +31,8 @@ class TurretTest : OpMode() {
 
     private lateinit var turret: Turret
 
-    var robotPose = Pose(HALF_FIELD, HALF_FIELD, theta=0.0)
-    var goalPose = Pose(HALF_FIELD, HALF_FIELD, theta=0.0)
+    var robotPose = Pose(HALF_FIELD, HALF_FIELD, theta = 0.0)
+    var goalPose = Pose(HALF_FIELD, HALF_FIELD, theta = 0.0)
 
     override fun init() {
         turret = Turret(hardwareMap).apply { init() }
@@ -62,7 +62,7 @@ class TurretTest : OpMode() {
         dashboard.sendTelemetryPacket(packet)
 
         if (abs(gamepad1.right_stick_x) > 0.02) {
-            robotPose += Pose(theta=0.01*gamepad1.right_stick_x)
+            robotPose += Pose(theta = 0.01 * gamepad1.right_stick_x)
         }
 
         turret.aimAtPos(robotPose, goalPose)

@@ -1,12 +1,12 @@
 package org.firstinspires.ftc.teamcode.opmodes.calibration
 
-import com.qualcomm.robotcore.eventloop.opmode.Utility
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode
 
-@Utility(name = "Flywheel Regression Simple")
+@TeleOp(name = "Flywheel Regression", group = "Calibration")
 class FlywheelRegressionSimple : BaseOpMode(BotType.COMP_BOT) {
     private var vel = 0.0
     private var state = 0

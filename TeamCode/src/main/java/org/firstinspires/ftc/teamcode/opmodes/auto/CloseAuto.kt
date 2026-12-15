@@ -7,10 +7,8 @@ import com.pedropathing.follower.Follower
 import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.Scheduler
 import com.pedropathing.ivy.Scheduler.schedule
-import com.pedropathing.ivy.commands.Commands.conditional
 import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.commands.Commands.waitMs
-import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
 import com.pedropathing.paths.Path
@@ -36,8 +34,8 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
 import kotlin.math.abs
 import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
 
-@Autonomous(name = "Solo Auto", group = "Autonomous")
-class SoloAuto : OpMode() {
+@Autonomous(name = "Close Auto", group = "Autonomous")
+class CloseAuto : OpMode() {
 
     private lateinit var follower: Follower
     private val poseFactory = PoseFactory.degrees()

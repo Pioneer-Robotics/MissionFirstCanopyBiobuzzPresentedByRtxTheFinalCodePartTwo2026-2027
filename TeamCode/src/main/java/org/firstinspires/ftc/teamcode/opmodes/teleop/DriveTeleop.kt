@@ -1,17 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import org.firstinspires.ftc.teamcode.Bot
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
-import org.firstinspires.ftc.teamcode.hardware.BatteryMonitor
-import org.firstinspires.ftc.teamcode.hardware.MecanumBase
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.Toggle
 import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode
 
-@TeleOp(name = "Basic Teleop")
-class BasicTeleop : BaseOpMode(BotType.MECANUM_BOT) {
+@TeleOp(name = "Drive Teleop", group = "Teleop")
+class DriveTeleop : BaseOpMode(BotType.MECANUM_BOT) {
     private var drivePower = Constants.Drive.DEFAULT_POWER
     private var incDrivePower: Toggle = Toggle(false)
     private var decDrivePower: Toggle = Toggle(false)
