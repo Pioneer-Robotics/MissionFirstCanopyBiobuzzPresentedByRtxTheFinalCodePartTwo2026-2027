@@ -40,8 +40,8 @@ class SoloControlProfile(private val gamepad1: Gamepad, private val gamepad2: Ga
     override val incManFlywheel get() = gamepad1.optionsWasPressed()
     override val decManFlywheel get() = gamepad1.shareWasPressed()
 
-    //Resets
-    override val resetBottomRight get() = gamepad2.touchpadWasPressed() && gamepad2.touchpad_finger_1_x>0.75 && gamepad2.touchpad_finger_1_y<-0.75
-    override val resetTopRight get() = gamepad2.touchpadWasPressed() && gamepad2.touchpad_finger_1_x>0.75 && gamepad2.touchpad_finger_1_y>0.75
-    override val resetTopLeft get() = gamepad2.touchpadWasPressed() && gamepad2.touchpad_finger_1_x<-0.75 && gamepad2.touchpad_finger_1_y>0.75
+    // Resets
+    override val resetBottomRight get() = gamepad2.touchpadWasPressed() && gamepad2.touchpad_finger_1_x > 0.75 && gamepad2.touchpad_finger_1_y < -0.75
+    override val resetTopRight get() = gamepad2.touchpadWasPressed() && gamepad2.touchpad_finger_1_x > 0.75 && gamepad2.touchpad_finger_1_y > 0.75
+    override val resetTopLeft get() = gamepad2.touchpadWasPressed() && gamepad2.touchpad_finger_1_x < -0.75 && gamepad2.touchpad_finger_1_y > 0.75
 }

@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.localization.Localizer
 class Pinpoint(
     private val hardwareMap: HardwareMap,
     private val pinpointName: String = C.HardwareNames.PINPOINT,
-    private val startPose: Pose = Pose(),
+    private val startPose: Pose = Pose()
 ) : Localizer {
     override val name = "PinpointLocalizer"
 

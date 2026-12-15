@@ -3,13 +3,13 @@ package org.firstinspires.ftc.teamcode.opmodes.calibration
 import com.acmerobotics.dashboard.FtcDashboard
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
+import kotlin.time.DurationUnit
 import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.hardware.Turret
 import org.firstinspires.ftc.teamcode.helpers.Chrono
-import kotlin.time.DurationUnit
 
 @TeleOp(name = "Turret PID", group = "Calibration")
-class TurretPID: OpMode() {
+class TurretPID : OpMode() {
     lateinit var turret: Turret
     val chrono = Chrono(false, units = DurationUnit.MILLISECONDS)
 
@@ -20,7 +20,7 @@ class TurretPID: OpMode() {
     override fun loop() {
         chrono.update()
         turret.update(chrono.dt)
-        if(gamepad1.circle) {
+        if (gamepad1.circle) {
             turret.gotoAngle(90.0)
         } else {
             turret.gotoAngle(0.0)

@@ -16,6 +16,7 @@ import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
+import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
 import org.firstinspires.ftc.teamcode.hardware.Camera
 import org.firstinspires.ftc.teamcode.hardware.DualFlywheel
 import org.firstinspires.ftc.teamcode.hardware.FlowerRamp
@@ -31,7 +32,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants
 import org.firstinspires.ftc.teamcode.vision.AprilTag
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
-import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
 
 @Autonomous(name = "Far Auto", group = "Autonomous")
 class FarAuto : OpMode() {
@@ -70,6 +70,7 @@ class FarAuto : OpMode() {
     private val control2 = poseFactory.of(24.0, 12.0, 0.0) // Far flower to close flower
     private val control3 = poseFactory.of(96.0, 48.0, 0.0)
     private val control4 = poseFactory.of(12.0, 48.0, 0.0) // Far flower to park
+
     // Paths
     private fun startToFlowerFar() = curve(start, control1, flowerFar).linear(start, flowerFar)
     private fun flowerFarToFlowerClose() = curve(flowerFar, control2, control3, flowerClose).linear(flowerFar, flowerClose)
@@ -84,7 +85,6 @@ class FarAuto : OpMode() {
     private fun flowerCloseWiggle2() = line(flowerClose + poseFactory.of(0.0, flowerWiggleDistance, 0.0), flowerClose).constant(flowerClose)
     private fun flowerCloseWiggle() = path(flowerCloseWiggle1(), flowerCloseWiggle2())
 
-
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
         waitForHiveTip(),
@@ -95,7 +95,7 @@ class FarAuto : OpMode() {
                 instant { flowerRamp?.down() },
                 instant { intake?.setPower(1.0) }
             ),
-            follow(follower, startToFlowerFar()),
+            follow(follower, startToFlowerFar())
         ),
         // Wait for pollen
         waitMs(500.0),
@@ -121,10 +121,10 @@ class FarAuto : OpMode() {
         parallel(
             sequential(
                 waitMs(1000.0),
-                instant{ flowerRamp?.up() },
+                instant { flowerRamp?.up() },
                 instant { intake?.setPower(0.0) }
             ),
-            follow(follower, flowerCloseToPark()),
+            follow(follower, flowerCloseToPark())
         ),
         shoot()
     )
@@ -226,25 +226,21 @@ class FarAuto : OpMode() {
     }
 
     // Pedro ivy commands
-    private fun waitForHiveTip(): Command {
-        return sequential(
-            waitMs(minAimTimeMs),
-            race(
-                waitUntil { hiveIsTipped() },
-                waitMs(hiveTimeoutMs) // Fallback so a missed tag doesn't stall the whole auto
-            )
+    private fun waitForHiveTip(): Command = sequential(
+        waitMs(minAimTimeMs),
+        race(
+            waitUntil { hiveIsTipped() },
+            waitMs(hiveTimeoutMs) // Fallback so a missed tag doesn't stall the whole auto
         )
-    }
+    )
 
-    private fun shoot(): Command {
-        return sequential(
-            instant { transfer?.setPower(0.0) },
-            instant { releaseServo?.open() }, // Release shooter servo
-            waitMs(PioneerConstants.Turret.RELEASE_TIME_TORQUE.toDouble()), // Wait for servo
-            instant { transfer?.setPower(PioneerConstants.Transfer.SHOOT_POWER) },
-            waitMs(750.0), // Wait for shooter
-            instant { releaseServo?.close() }, // Close shooter servo
-            instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) }
-        )
-    }
+    private fun shoot(): Command = sequential(
+        instant { transfer?.setPower(0.0) },
+        instant { releaseServo?.open() }, // Release shooter servo
+        waitMs(PioneerConstants.Turret.RELEASE_TIME_TORQUE.toDouble()), // Wait for servo
+        instant { transfer?.setPower(PioneerConstants.Transfer.SHOOT_POWER) },
+        waitMs(750.0), // Wait for shooter
+        instant { releaseServo?.close() }, // Close shooter servo
+        instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) }
+    )
 }

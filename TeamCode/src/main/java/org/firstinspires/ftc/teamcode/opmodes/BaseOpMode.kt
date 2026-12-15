@@ -8,17 +8,15 @@ import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.Bot
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
-import org.firstinspires.ftc.teamcode.hardware.MecanumBase
 import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.TransferData
-import org.firstinspires.ftc.teamcode.localization.localizers.Pinpoint
 
 /**
  * Shared OpMode base that wires bot lifecycle, bulk reads, follower updates, and telemetry.
  *
  * Subclasses should assign [bot] in [onInit], then implement [onStart], [onLoop], and [onStop]
- * for behavior. The framework handles [bot.initAll], [bot.updateAll], optional follower updates,
+ * for behavior. The framework handles bot.initAll(), bot.updateAll(),
  * dashboard packet sending, and stop-time cleanup automatically.
  */
 abstract class BaseOpMode(val botType: BotType) : OpMode() {
@@ -79,11 +77,6 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
         // Call user-defined loop logic
         onLoop()
 
-        // Update path follower
-        if (bot.usePioneerFollower && bot.has<Pinpoint>() && bot.has<MecanumBase>()) {
-            bot.follower.update()
-        }
-
         // Automatically handle telemetry updates
         updateTelemetry()
 
@@ -110,7 +103,7 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
         FATAL
     }
 
-    fun addTelemetryData(caption: String, value: Any ?= null, verbose: Verbose) {
+    fun addTelemetryData(caption: String, value: Any? = null, verbose: Verbose) {
         if (verbose.ordinal >= Constants.Misc.VERBOSE_LEVEL.ordinal) {
             telemetry.addData(caption, value)
         }

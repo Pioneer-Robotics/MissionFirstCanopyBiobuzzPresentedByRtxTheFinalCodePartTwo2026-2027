@@ -12,7 +12,7 @@ import org.firstinspires.ftc.vision.opencv.ImageRegion
 
 class ColorBlob(
     targetColor: ColorRange? = null, // null = detects ALL blobs
-    draw: Boolean = false,
+    draw: Boolean = false
 ) : Processor {
     override val processor: ColorBlobLocatorProcessor =
         ColorBlobLocatorProcessor
@@ -40,7 +40,7 @@ class ColorBlob(
     fun getBlobsByCriteria(
         criteria: BlobCriteria,
         minValue: Double,
-        maxValue: Double,
+        maxValue: Double
     ): List<Blob> {
         val blobs = getBlobs().toMutableList()
         // In-place, post-process mutation of blobs object

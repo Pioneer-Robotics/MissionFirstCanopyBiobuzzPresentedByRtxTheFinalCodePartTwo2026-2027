@@ -8,7 +8,7 @@ package org.firstinspires.ftc.teamcode.helpers
  * ([derivative], [antiDerivative], [finiteInt], [nDerEval]) for derivative/integral math.
  */
 class Polynomial(
-    coeffs: Array<Double>,
+    coeffs: Array<Double>
 ) {
     val coefficients = coeffs
 
@@ -44,7 +44,7 @@ class Polynomial(
     // Evaluates as a nested polynomial
     fun eval(
         x: Double,
-        coeffs: Array<Double> = coefficients,
+        coeffs: Array<Double> = coefficients
     ): Double {
         var value = 0.0
         for (coeff in coeffs.reversed()) {
@@ -115,7 +115,7 @@ class Polynomial(
 
     fun finiteInt(
         x1: Double,
-        x2: Double,
+        x2: Double
     ): Double {
         val antiDer = antiDerivative()
         return antiDer.eval(x2) - antiDer.eval(x1)
@@ -124,7 +124,7 @@ class Polynomial(
     // Evaluate nth derivative at x
     fun nDerEval(
         x: Double,
-        n: Int,
+        n: Int
     ): Double {
         var der = this
         for (i in 1..n) {

@@ -21,18 +21,17 @@ data class Pose(
     // Acceleration
     val ax: Double = 0.0,
     val ay: Double = 0.0,
-    val alpha: Double = 0.0,
+    val alpha: Double = 0.0
 ) {
     // Angle wrap to (-π, π] using atan2(sin,cos) for numeric stability
     private fun wrap(a: Double): Double = atan2(sin(a), cos(a))
 
     // Normalize vector
-    fun normalize(): Pose =
-        copy(
-            x = x / getLength(),
-            y = y / getLength(),
-            theta = wrap(theta),
-        )
+    fun normalize(): Pose = copy(
+        x = x / getLength(),
+        y = y / getLength(),
+        theta = wrap(theta)
+    )
 
     // Constant accel and angular accel over dt
     fun integrate(dt: Double): Pose {
@@ -44,23 +43,22 @@ data class Pose(
             vx = vx + ax * dt,
             vy = vy + ay * dt,
             theta = wrap(theta + omega * dt + 0.5 * alpha * dt2),
-            omega = omega + alpha * dt,
+            omega = omega + alpha * dt
         )
     }
 
     // Time derivative assuming constant accel terms
-    fun derivative(): Pose =
-        Pose(
-            vx,
-            vy,
-            ax,
-            ay,
-            0.0,
-            0.0,
-            omega,
-            alpha,
-            0.0,
-        )
+    fun derivative(): Pose = Pose(
+        vx,
+        vy,
+        ax,
+        ay,
+        0.0,
+        0.0,
+        omega,
+        alpha,
+        0.0
+    )
 
     // Metrics
     fun getLength(): Double = hypot(x, y)
@@ -72,14 +70,13 @@ data class Pose(
     fun roughlyEquals(
         other: Pose,
         positionTolerance: Double = 0.01,
-        angleTolerance: Double = 1e-3,
-    ): Boolean =
-        distanceTo(other) < positionTolerance &&
-            abs(wrap(theta - other.theta)) < angleTolerance
+        angleTolerance: Double = 1e-3
+    ): Boolean = distanceTo(other) < positionTolerance &&
+        abs(wrap(theta - other.theta)) < angleTolerance
 
     fun rotate(
         angle: Double,
-        origin: Pose = Pose(),
+        origin: Pose = Pose()
     ): Pose {
         val cosA = cos(angle)
         val sinA = sin(angle)
@@ -92,22 +89,18 @@ data class Pose(
             vy = vx * sinA + vy * cosA,
             ax = ax * cosA - ay * sinA,
             ay = ax * sinA + ay * cosA,
-            theta = wrap(theta + angle),
+            theta = wrap(theta + angle)
         )
     }
 
     fun dot(
         other: Pose
-    ): Double {
-        return this.x*other.x + this.y*other.y
-    }
+    ): Double = this.x * other.x + this.y * other.y
 
     // Project this vector ONTO a given vector, not other way around
     fun proj(
         onto: Pose
-    ): Pose {
-        return onto * (this.dot(onto) / onto.dot(onto))
-    }
+    ): Pose = onto * (this.dot(onto) / onto.dot(onto))
 
     // Convert linear units (x, y, vx, vy, ax, ay) between inches and cm
     fun toCM(): Pose = copy(
@@ -116,7 +109,7 @@ data class Pose(
         vx = vx * 2.54,
         vy = vy * 2.54,
         ax = ax * 2.54,
-        ay = ay * 2.54,
+        ay = ay * 2.54
     )
 
     fun toInch(): Pose = copy(
@@ -125,48 +118,45 @@ data class Pose(
         vx = vx / 2.54,
         vy = vy / 2.54,
         ax = ax / 2.54,
-        ay = ay / 2.54,
+        ay = ay / 2.54
     )
 
     // Minimal linear ops (θ wrapped)
-    operator fun plus(o: Pose): Pose =
-        copy(
-            x = x + o.x,
-            y = y + o.y,
-            vx = vx + o.vx,
-            vy = vy + o.vy,
-            ax = ax + o.ax,
-            ay = ay + o.ay,
-            theta = wrap(theta + o.theta),
-            omega = omega + o.omega,
-            alpha = alpha + o.alpha,
-        )
+    operator fun plus(o: Pose): Pose = copy(
+        x = x + o.x,
+        y = y + o.y,
+        vx = vx + o.vx,
+        vy = vy + o.vy,
+        ax = ax + o.ax,
+        ay = ay + o.ay,
+        theta = wrap(theta + o.theta),
+        omega = omega + o.omega,
+        alpha = alpha + o.alpha
+    )
 
-    operator fun minus(o: Pose): Pose =
-        copy(
-            x = x - o.x,
-            y = y - o.y,
-            vx = vx - o.vx,
-            vy = vy - o.vy,
-            ax = ax - o.ax,
-            ay = ay - o.ay,
-            theta = wrap(theta - o.theta),
-            omega = omega - o.omega,
-            alpha = alpha - o.alpha,
-        )
+    operator fun minus(o: Pose): Pose = copy(
+        x = x - o.x,
+        y = y - o.y,
+        vx = vx - o.vx,
+        vy = vy - o.vy,
+        ax = ax - o.ax,
+        ay = ay - o.ay,
+        theta = wrap(theta - o.theta),
+        omega = omega - o.omega,
+        alpha = alpha - o.alpha
+    )
 
-    operator fun times(s: Double): Pose =
-        copy(
-            x = x * s,
-            y = y * s,
-            vx = vx * s,
-            vy = vy * s,
-            ax = ax * s,
-            ay = ay * s,
-            theta = wrap(theta * s),
-            omega = omega * s,
-            alpha = alpha * s,
-        )
+    operator fun times(s: Double): Pose = copy(
+        x = x * s,
+        y = y * s,
+        vx = vx * s,
+        vy = vy * s,
+        ax = ax * s,
+        ay = ay * s,
+        theta = wrap(theta * s),
+        omega = omega * s,
+        alpha = alpha * s
+    )
 
     operator fun div(s: Double): Pose {
         require(s != 0.0) { "Cannot divide by zero" }
@@ -179,22 +169,21 @@ data class Pose(
             ay = ay / s,
             theta = wrap(theta / s),
             omega = omega / s,
-            alpha = alpha / s,
+            alpha = alpha / s
         )
     }
 
-    operator fun unaryMinus(): Pose =
-        copy(
-            x = -x,
-            y = -y,
-            vx = -vx,
-            vy = -vy,
-            ax = -ax,
-            ay = -ay,
-            theta = -theta,
-            omega = -omega,
-            alpha = -alpha,
-        )
+    operator fun unaryMinus(): Pose = copy(
+        x = -x,
+        y = -y,
+        vx = -vx,
+        vy = -vy,
+        ax = -ax,
+        ay = -ay,
+        theta = -theta,
+        omega = -omega,
+        alpha = -alpha
+    )
 
     override fun toString(): String {
         val th = wrap(theta)

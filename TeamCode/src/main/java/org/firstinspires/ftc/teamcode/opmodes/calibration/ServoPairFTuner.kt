@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.Constants.Turret
 import org.firstinspires.ftc.teamcode.hardware.CRServoPair
 
 @TeleOp(name = "Servo Pair F", group = "Calibration")
-class ServoPairFTuner: OpMode() {
+class ServoPairFTuner : OpMode() {
     lateinit var servoPair: CRServoPair
 
     override fun init() {

@@ -1,10 +1,10 @@
 package org.firstinspires.ftc.teamcode.localization.localizers
 
 import com.qualcomm.robotcore.hardware.HardwareMap
-import org.firstinspires.ftc.teamcode.helpers.Pose
-import org.firstinspires.ftc.teamcode.localization.Localizer
 import kotlin.math.cos
 import kotlin.math.sin
+import org.firstinspires.ftc.teamcode.helpers.Pose
+import org.firstinspires.ftc.teamcode.localization.Localizer
 
 /**
  * Three-wheel odometry localizer using two parallel and one perpendicular tracking wheel.
@@ -18,7 +18,7 @@ class ThreeWheelOdometry(
     private val ticksPerRev: Double = 2000.0,
     private val wheelDiameterCM: Double = 4.8,
     private val trackWidthCM: Double = 26.5,
-    private val forwardOffsetCM: Double = 15.1,
+    private val forwardOffsetCM: Double = 15.1
 ) : Localizer {
     override val name = "ThreeWheelOdometryLocalizer"
 

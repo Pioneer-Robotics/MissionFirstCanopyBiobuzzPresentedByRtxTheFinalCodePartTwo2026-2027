@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.pedroPathing
 
 import com.pedropathing.algorithm.Foresight
 import com.pedropathing.algorithm.ForesightConfig
-import com.pedropathing.config.Configuration
 import com.pedropathing.controllers.Controller
 import com.pedropathing.follower.Follower
 import com.pedropathing.math.Matrix
@@ -19,13 +18,11 @@ import org.firstinspires.ftc.teamcode.Constants.HardwareNames as H
 
 object Constants {
     @JvmStatic
-    fun create(h: HardwareMap): Follower {
-        return Follower(
-            PinpointLocalizer(h, localizerConfig),
-            Mecanum(h, drivetrainConfig),
-            Foresight(foresightConfig)
-        )
-    }
+    fun create(h: HardwareMap): Follower = Follower(
+        PinpointLocalizer(h, localizerConfig),
+        Mecanum(h, drivetrainConfig),
+        Foresight(foresightConfig)
+    )
 
     @JvmField
     var drivetrainConfig: MecanumConfig = MecanumConfig { c: MecanumConfig? ->

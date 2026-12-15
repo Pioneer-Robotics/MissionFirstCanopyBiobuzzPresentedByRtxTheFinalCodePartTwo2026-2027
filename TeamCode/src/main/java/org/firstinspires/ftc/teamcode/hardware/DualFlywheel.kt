@@ -1,21 +1,20 @@
 package org.firstinspires.ftc.teamcode.hardware
 
-import com.acmerobotics.dashboard.FtcDashboard
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
+import kotlin.math.abs
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit
 import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.biobuzz.Points
 import org.firstinspires.ftc.teamcode.helpers.PIDController
 import org.firstinspires.ftc.teamcode.helpers.Pose
-import kotlin.math.abs
 
 class DualFlywheel(
     private val hardwareMap: HardwareMap,
     private val motor1Name: String = Constants.HardwareNames.FLYWHEEL1,
-    private val motor2Name: String = Constants.HardwareNames.FLYWHEEL2,
+    private val motor2Name: String = Constants.HardwareNames.FLYWHEEL2
 ) : HardwareComponent {
     private lateinit var motor1: DcMotorEx
     private lateinit var motor2: DcMotorEx
@@ -53,7 +52,6 @@ class DualFlywheel(
     }
 
     override fun update(dt: Double) {
-
         if (targetVelocity <= 0.0) {
             motor1.power = 0.0
             motor2.power = 0.0
@@ -110,8 +108,7 @@ class DualFlywheel(
 
     fun getVelocity(): Double = (motor1.velocity + motor2.velocity) / 2.0
 
-    fun isAtVelocity(toleranceTicksPerSec: Double = 50.0): Boolean =
-        abs(getVelocity() - targetVelocity) <= toleranceTicksPerSec
+    fun isAtVelocity(toleranceTicksPerSec: Double = 50.0): Boolean = abs(getVelocity() - targetVelocity) <= toleranceTicksPerSec
 
     fun getCurrents(): Pair<Double, Double> {
         val unit = CurrentUnit.AMPS
@@ -126,9 +123,7 @@ class DualFlywheel(
         bangBang = false
     }
 
-    fun getVelocities(): Pair<Double, Double> {
-        return Pair(motor1.velocity, motor2.velocity)
-    }
+    fun getVelocities(): Pair<Double, Double> = Pair(motor1.velocity, motor2.velocity)
 
     private fun distToVel(dist: Double): Double {
 //        return 7.45 * dist + 1695.85

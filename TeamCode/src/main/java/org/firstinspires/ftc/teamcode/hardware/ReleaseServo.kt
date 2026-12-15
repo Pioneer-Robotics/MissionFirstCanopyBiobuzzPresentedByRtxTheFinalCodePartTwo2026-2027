@@ -22,6 +22,4 @@ class ReleaseServo(
     fun close() {
         servo.position = Constants.ServoPositions.RELEASE_CLOSE
     }
-
-    
 }

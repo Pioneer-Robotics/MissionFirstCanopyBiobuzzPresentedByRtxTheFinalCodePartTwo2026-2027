@@ -1,13 +1,13 @@
 package org.firstinspires.ftc.teamcode.helpers
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
-import org.firstinspires.ftc.robotcore.external.navigation.Quaternion
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
+import org.firstinspires.ftc.robotcore.external.navigation.Quaternion
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
 
 object MathUtils {
     /**
@@ -24,7 +24,7 @@ object MathUtils {
 
     fun normalizeRadians(
         angle: Double,
-        range: Pair<Double, Double>,
+        range: Pair<Double, Double>
     ): Double {
         var normalized = angle
         while (normalized > range.second) normalized -= 2 * PI
@@ -34,7 +34,7 @@ object MathUtils {
 
     fun wrap(
         value: Double,
-        range: Pair<Double, Double>,
+        range: Pair<Double, Double>
     ): Double {
         val spread = range.second - range.first
         var normalized = value
@@ -53,7 +53,7 @@ object MathUtils {
     fun linspace(
         start: Double,
         end: Double,
-        num: Int,
+        num: Int
     ): List<Double> {
         if (num <= 0) return emptyList()
         if (num == 1) return listOf(start)
@@ -72,13 +72,13 @@ object MathUtils {
     fun rotateVector(
         x: Double,
         y: Double,
-        heading: Double,
+        heading: Double
     ): Pair<Double, Double> {
         val cos = cos(heading)
         val sin = sin(heading)
         return Pair(
             x * cos - y * sin,
-            x * sin + y * cos,
+            x * sin + y * cos
         )
     }
 
@@ -92,16 +92,14 @@ object MathUtils {
         val pitch =
             atan2(
                 sqrt(1 + 2 * (qw * qy - qx * qz)),
-                sqrt(1 - 2 * (qw * qy - qx * qz)),
+                sqrt(1 - 2 * (qw * qy - qx * qz))
             ) - PI / 2
         val roll = atan2(2 * (qw * qx + qy * qz), 1 - 2 * (qx * qx + qy * qy))
 
         return YawPitchRollAngles(AngleUnit.RADIANS, yaw, pitch, roll, 0)
     }
 
-    fun lerp(x1: Double, x2: Double, t: Double) : Double {
-        return x1 + (x2-x1) * t
-    }
+    fun lerp(x1: Double, x2: Double, t: Double): Double = x1 + (x2 - x1) * t
 }
 
 fun Double.toCM(): Double = this * 2.54

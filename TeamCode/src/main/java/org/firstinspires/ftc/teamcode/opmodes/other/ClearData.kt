@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.opmodes.other
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.helpers.TransferData
 
 @TeleOp(name = "Clear Data", group = "Utils")

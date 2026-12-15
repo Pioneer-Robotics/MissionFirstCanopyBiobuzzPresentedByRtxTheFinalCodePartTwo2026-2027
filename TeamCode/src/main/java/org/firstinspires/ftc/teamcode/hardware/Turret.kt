@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.hardware
 
 import com.qualcomm.robotcore.hardware.HardwareMap
+import kotlin.math.PI
+import kotlin.math.atan2
 import org.firstinspires.ftc.teamcode.Constants
+import org.firstinspires.ftc.teamcode.Constants.Turret as T
 import org.firstinspires.ftc.teamcode.biobuzz.Points
 import org.firstinspires.ftc.teamcode.helpers.MathUtils
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.TransferData
-import kotlin.math.PI
-import kotlin.math.atan2
-import org.firstinspires.ftc.teamcode.Constants.Turret as T
 
 class Turret(
     private val hardwareMap: HardwareMap,
@@ -29,7 +29,11 @@ class Turret(
             startAngle = TransferData.turretAngle
         }
 
-        servoPair = CRServoPair(hardwareMap, servo1Name, servo2Name, encoderName,
+        servoPair = CRServoPair(
+            hardwareMap,
+            servo1Name,
+            servo2Name,
+            encoderName,
             reverseServo = true,
             reverseEncoder = true,
             pidConstants = arrayOf(T.kP, T.kI, T.kD)
@@ -45,15 +49,13 @@ class Turret(
         servoPair.setAngle(target - startAngle!!)
     }
 
-    fun getAngle(): Double {
-        return servoPair.relativeAngle + startAngle!!
-    }
+    fun getAngle(): Double = servoPair.relativeAngle + startAngle!!
 
     fun aimAtPos(robotPose: Pose, goalPose: Pose) {
         val dx = goalPose.x - robotPose.x
         val dy = goalPose.y - robotPose.y
 
-        val turretAngle = (atan2(dy, dx) - robotPose.theta)*360.0/2.0/PI
+        val turretAngle = (atan2(dy, dx) - robotPose.theta) * 360.0 / 2.0 / PI
         targetAngle = turretAngle - 90
         gotoAngle(turretAngle - 90)
     }

@@ -25,7 +25,7 @@ class DriveTeleop : BaseOpMode(BotType.MECANUM_BOT) {
             Pose(
                 vx = direction.x,
                 vy = direction.y,
-                omega = gamepad1.right_stick_x.toDouble(),
+                omega = gamepad1.right_stick_x.toDouble()
             ),
             drivePower,
             Constants.Drive.MAX_MOTOR_VELOCITY_TPS
@@ -44,7 +44,7 @@ class DriveTeleop : BaseOpMode(BotType.MECANUM_BOT) {
         drivePower = drivePower.coerceIn(0.1, 1.0)
     }
 
-    private fun updateTelemetry(){
+    private fun updateTelemetry() {
         telemetry.addData("Motor Speeds", bot.mecanumBase?.getMotorVelocities())
     }
 }

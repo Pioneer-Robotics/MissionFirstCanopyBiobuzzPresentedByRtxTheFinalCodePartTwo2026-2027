@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit
 import org.firstinspires.ftc.teamcode.helpers.PowerMeter
 
-class HubPower (
+class HubPower(
     private val hardwareMap: HardwareMap
 ) : HardwareComponent {
 
@@ -26,15 +26,9 @@ class HubPower (
         expansionMeter.update(expansionHub.getCurrent(CurrentUnit.MILLIAMPS))
     }
 
-    fun getChargeUsed(): Double {
-        return controlMeter.getTotalChargeUsed() + expansionMeter.getTotalChargeUsed()
-    }
+    fun getChargeUsed(): Double = controlMeter.getTotalChargeUsed() + expansionMeter.getTotalChargeUsed()
 
-    fun getAverageCurrent(): Double {
-        return controlMeter.getAvCurrent() + expansionMeter.getAvCurrent()
-    }
+    fun getAverageCurrent(): Double = controlMeter.getAvCurrent() + expansionMeter.getAvCurrent()
 
-    fun getCurrentDraw(): Double {
-        return controlHub.getCurrent(CurrentUnit.MILLIAMPS) + expansionHub.getCurrent(CurrentUnit.MILLIAMPS)
-    }
+    fun getCurrentDraw(): Double = controlHub.getCurrent(CurrentUnit.MILLIAMPS) + expansionHub.getCurrent(CurrentUnit.MILLIAMPS)
 }

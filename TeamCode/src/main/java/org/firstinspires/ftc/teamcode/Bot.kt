@@ -16,13 +16,12 @@ import org.firstinspires.ftc.teamcode.hardware.ReleaseServo
 import org.firstinspires.ftc.teamcode.hardware.Transfer
 import org.firstinspires.ftc.teamcode.hardware.Turret
 import org.firstinspires.ftc.teamcode.localization.localizers.Pinpoint
-import org.firstinspires.ftc.teamcode.pioneerPathing.follower.Follower
 import org.firstinspires.ftc.teamcode.vision.AprilTag
 
 enum class BotType {
     MECANUM_BOT,
     COMP_BOT,
-    CUSTOM,
+    CUSTOM
 }
 
 /**
@@ -30,13 +29,12 @@ enum class BotType {
  *
  * Use [fromType] for built-in setups or [builder] for a custom setup.
  * Call [initAll] once before running, then call [updateAll] each loop.
- * Use properties like [mecanumBase], [pinpoint], [camera], [led], and [follower]
- * when those parts are included in this bot. Path follower updates are disabled by
- * default and only run when [usePioneerFollower] is set to true (or [enableFollower] is called).
+ * Use properties like [mecanumBase], [pinpoint], [camera], and [led]
+ * when those parts are included in this bot.
  */
 class Bot private constructor(
     val type: BotType,
-    private val hardwareComponents: Map<Class<out HardwareComponent>, HardwareComponent>,
+    private val hardwareComponents: Map<Class<out HardwareComponent>, HardwareComponent>
 ) {
     // Type-safe access
     internal inline fun <reified T : HardwareComponent> get(): T? = hardwareComponents[T::class.java] as? T
@@ -67,36 +65,6 @@ class Bot private constructor(
     val batteryMonitor get() = get<BatteryMonitor>()
     val hubPower get() = get<HubPower>()
 
-    // Follower is lazily initialized (only if accessed)
-    // and will error if localizer or mecanumBase is missing
-    private val followerDelegate = lazy {
-        Follower(
-            localizer = pinpoint!!,
-            drive = mecanumBase!!,
-        )
-    }
-    val follower: Follower by followerDelegate
-
-    /**
-     * Bot doesn't use the old Pioneer follower by default since Pedro Pathing is preferred.
-     * To switch back to the old follower, you must call enableFollower()
-     */
-    var usePioneerFollower: Boolean = false
-        set(value) {
-            field = value
-            if (!value && followerDelegate.isInitialized()) {
-                follower.reset()
-            }
-        }
-
-    fun enableFollower() {
-        usePioneerFollower = true
-    }
-
-    fun disableFollower() {
-        usePioneerFollower = false
-    }
-
     fun updateAll(dt: Double) {
         hardwareComponents.values.forEach { it.update(dt) }
     }
@@ -107,33 +75,32 @@ class Bot private constructor(
 
         fun fromType(
             type: BotType,
-            hardwareMap: HardwareMap,
-        ): Bot =
-            when (type) {
-                BotType.MECANUM_BOT ->
-                    builder()
-                        .add(MecanumBase(hardwareMap))
-                        .add(Pinpoint(hardwareMap))
-                        .add(BatteryMonitor(hardwareMap))
-                        .build()
-                BotType.COMP_BOT ->
-                    builder()
-                        .add(MecanumBase(hardwareMap))
-                        .add(Pinpoint(hardwareMap))
-                        .add(LED(hardwareMap))
-                        .add(Camera(hardwareMap, processors = arrayOf(AprilTag().processor)))
-                        .add(BatteryMonitor(hardwareMap))
-                        .add(Turret(hardwareMap))
-                        .add(DualFlywheel(hardwareMap))
-                        .add(Intake(hardwareMap))
-                        .add(Transfer(hardwareMap))
-                        .add(ReleaseServo(hardwareMap))
-                        .add(FlowerRamp(hardwareMap))
-                        .add(BreakBeamPair(hardwareMap))
-                        .add(HubPower(hardwareMap))
-                        .build()
-                BotType.CUSTOM -> throw IllegalArgumentException("Use Bot.builder() to create a custom bot")
-            }
+            hardwareMap: HardwareMap
+        ): Bot = when (type) {
+            BotType.MECANUM_BOT ->
+                builder()
+                    .add(MecanumBase(hardwareMap))
+                    .add(Pinpoint(hardwareMap))
+                    .add(BatteryMonitor(hardwareMap))
+                    .build()
+            BotType.COMP_BOT ->
+                builder()
+                    .add(MecanumBase(hardwareMap))
+                    .add(Pinpoint(hardwareMap))
+                    .add(LED(hardwareMap))
+                    .add(Camera(hardwareMap, processors = arrayOf(AprilTag().processor)))
+                    .add(BatteryMonitor(hardwareMap))
+                    .add(Turret(hardwareMap))
+                    .add(DualFlywheel(hardwareMap))
+                    .add(Intake(hardwareMap))
+                    .add(Transfer(hardwareMap))
+                    .add(ReleaseServo(hardwareMap))
+                    .add(FlowerRamp(hardwareMap))
+                    .add(BreakBeamPair(hardwareMap))
+                    .add(HubPower(hardwareMap))
+                    .build()
+            BotType.CUSTOM -> throw IllegalArgumentException("Use Bot.builder() to create a custom bot")
+        }
     }
 
     class Builder {

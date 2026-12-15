@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.biobuzz
 
-import org.firstinspires.ftc.teamcode.general.AllianceColor
 import org.firstinspires.ftc.teamcode.helpers.Pose
 
 /*

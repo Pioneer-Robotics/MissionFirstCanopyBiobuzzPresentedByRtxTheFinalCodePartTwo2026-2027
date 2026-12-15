@@ -3,13 +3,12 @@ package org.firstinspires.ftc.teamcode
 import com.acmerobotics.dashboard.config.Config
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver
 import com.qualcomm.robotcore.hardware.DcMotorSimple
+import kotlin.math.PI
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.biobuzz.Points
-import org.firstinspires.ftc.teamcode.general.AllianceColor
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode.Verbose
-import kotlin.math.PI
 
 @Config
 object Constants {
@@ -89,7 +88,7 @@ object Constants {
                 HardwareNames.DRIVE_LEFT_FRONT to DcMotorSimple.Direction.REVERSE,
                 HardwareNames.DRIVE_LEFT_BACK to DcMotorSimple.Direction.REVERSE,
                 HardwareNames.DRIVE_RIGHT_FRONT to DcMotorSimple.Direction.FORWARD,
-                HardwareNames.DRIVE_RIGHT_BACK to DcMotorSimple.Direction.FORWARD,
+                HardwareNames.DRIVE_RIGHT_BACK to DcMotorSimple.Direction.FORWARD
             )
     }
 
@@ -102,66 +101,12 @@ object Constants {
         // encoder configuration. Y should increase left, X should increase forward
         @JvmField
         val Y_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD
+
         @JvmField
         val X_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD
 
         @JvmField
         val ENCODER_RESOLUTION = GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD
-    }
-
-    // -------- Follower (path following) --------
-    @Config
-    object Follower {
-        /** The threshold in cm to consider the target reached. */
-        const val POSITION_THRESHOLD = 4.0
-
-        /** The threshold in radians to consider the target heading reached. */
-        const val ROTATION_THRESHOLD = 0.1
-
-        /** The maximum drive velocity in cm per second. */
-        const val MAX_DRIVE_VELOCITY = 150.0
-
-        /** The maximum drive acceleration in cm per second squared. */
-        const val MAX_DRIVE_ACCELERATION = 120.0
-
-        /** The maximum centripetal acceleration that the robot can handle in cm/s^2. */
-        const val MAX_CENTRIPETAL_ACCELERATION = (70.0 * 70.0) / 25.0
-
-        /** The maximum angular velocity in rad per second. */
-        const val MAX_ANGULAR_VELOCITY = 1.0
-
-        /** The maximum angular acceleration in rad per second squared. */
-        const val MAX_ANGULAR_ACCELERATION = 10.0
-
-        // --- Standard Follower PID Tuned to Stay on the Path ---
-        // X-axis PID coefficients for the trajectory follower
-        @JvmField var X_KP = 2.67 // was 7.0
-        @JvmField var X_KI = 0.0
-        @JvmField var X_KD = 0.1
-
-        // Y-axis PID coefficients for the trajectory follower
-        @JvmField var Y_KP = 2.67 // was 7.0
-        @JvmField var Y_KI = 0.0
-        @JvmField var Y_KD = 0.1
-
-        // Theta PID coefficients for heading interpolation
-        @JvmField var THETA_KP = 3.067 // was 5.0
-        @JvmField var THETA_KI = 0.0
-        @JvmField var THETA_KD = 0.0
-
-        // --- Position PID coefficients tuned for final pose correction ---
-        @JvmField var POS_X_KP = 0.0
-        @JvmField var POS_X_KI = 0.0
-        @JvmField var POS_X_KD = 0.0
-
-        @JvmField var POS_Y_KP = 0.0
-        @JvmField var POS_Y_KI = 0.0
-        @JvmField var POS_Y_KD = 0.0
-
-        @JvmField var POS_THETA_KP = 0.0
-        @JvmField var POS_THETA_KI = 0.0
-        @JvmField var POS_THETA_KD = 0.0
-
     }
 
     object Camera {
@@ -175,15 +120,14 @@ object Constants {
         val RPY_UNITS = AngleUnit.DEGREES
         val RPY_OFFSET: List<Double> = listOf(0.0, -90.0, 0.0) // Pitch=-90 to face forward
 
-         //Lens Intrinsics
-         const val FX = 915.97454765
-         const val FY = 915.69375972
-         const val CX = 634.56292469
-         const val CY = 370.77742622
+        // Lens Intrinsics
+        const val FX = 915.97454765
+        const val FY = 915.69375972
+        const val CX = 634.56292469
+        const val CY = 370.77742622
 
         // val distortionCoefficients = floatArrayOf(0.0573F, 2.0205F, -0.0331F, 0.0021F, -14.6155F, 0F, 0F, 0F)
     }
-
 
     @Config
     object Turret {
@@ -202,7 +146,6 @@ object Constants {
         const val RELEASE_TIME_SPEED = 150 // If it is a speed servo
 
         val XYZ_OFFSET: List<Double> = listOf(17.5, 24.0, 30.5)
-
     }
 
     object ServoPositions {
@@ -216,9 +159,7 @@ object Constants {
     }
 
     @Config
-    object Flywheel {
-
-    }
+    object Flywheel
 
     object Transfer {
         const val LOAD_POWER = 1.0

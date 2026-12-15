@@ -4,6 +4,10 @@ import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.qualcomm.robotcore.util.ElapsedTime
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.general.AllianceColor
@@ -16,13 +20,9 @@ import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.ControlProfile
 import org.firstinspires.ftc.teamcode.opmodes.teleop.driverProfiles.SoloControlProfile
 import org.firstinspires.ftc.teamcode.prism.Color
-import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
 
 @TeleOp(name = "Teleop", group = "Teleop")
-class Teleop: BaseOpMode(BotType.COMP_BOT) {
+class Teleop : BaseOpMode(BotType.COMP_BOT) {
     private val allianceToggle = Toggle(false)
     private var changedAllianceColor = false
     private lateinit var controls: ControlProfile
@@ -32,6 +32,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
     var autoStop = false
     var shooting = false
     var prepShooting = false
+
 //    var cameraAiming = false
     var manualFlywheelVelocity = 2150.0
     var manualTurretTarget = 0.0
@@ -56,13 +57,13 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
             changedAllianceColor = true
             bot.allianceColor = bot.allianceColor.next()
             bot.led?.setColor(
-                when(bot.allianceColor) {
+                when (bot.allianceColor) {
                     AllianceColor.RED -> Color.RED
                     AllianceColor.BLUE -> Color.BLUE
                     AllianceColor.NEUTRAL -> Color.PURPLE
                 },
                 0,
-                23,
+                23
             )
         }
         telemetry.addData("Alliance Color", bot.allianceColor)
@@ -101,17 +102,13 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
             val mag = direction.getLength()
             direction = Pose(mag * cos(angle), mag * sin(angle))
         }
-        var finalDrivePower = drivePower
-//        if (controls.shoot) {
-//            finalDrivePower = min(drivePower, 0.1)
-//        }
         bot.mecanumBase?.setDrivePower(
             Pose(
                 vx = if (abs(direction.x) > 0.05) direction.x else 0.0,
                 vy = if (abs(direction.y) > 0.05) direction.y else 0.0,
-                omega = if (abs(controls.turn.toDouble()) > 0.05) controls.turn.toDouble() else 0.0,
+                omega = if (abs(controls.turn.toDouble()) > 0.05) controls.turn.toDouble() else 0.0
             ),
-            finalDrivePower,
+            drivePower,
             Constants.Drive.MAX_MOTOR_VELOCITY_TPS
         )
     }
@@ -165,25 +162,29 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
     private fun handleResetOdo() {
         if (controls.resetOdoBottomLeft) {
             bot.pinpoint?.reset(Constants.Misc.RESET_POSE_BL)
-        } else if (controls.resetBottomRight){
+        } else if (controls.resetBottomRight) {
             bot.pinpoint?.reset(Constants.Misc.RESET_POSE_BR)
-        } else if (controls.resetTopRight){
+        } else if (controls.resetTopRight) {
             bot.pinpoint?.reset(Constants.Misc.RESET_POSE_TR)
-        } else if (controls.resetTopLeft){
+        } else if (controls.resetTopLeft) {
             bot.pinpoint?.reset(Constants.Misc.RESET_POSE_TL)
         }
 
         if (controls.resetY) {
-            bot.pinpoint?.reset(bot.pinpoint?.pose?.copy(
-                y = Constants.Misc.RESET_POSE_BL.y,
-                theta = Constants.Misc.RESET_POSE_BL.theta
-            ) ?: Constants.Misc.RESET_POSE_BL)
+            bot.pinpoint?.reset(
+                bot.pinpoint?.pose?.copy(
+                    y = Constants.Misc.RESET_POSE_BL.y,
+                    theta = Constants.Misc.RESET_POSE_BL.theta
+                ) ?: Constants.Misc.RESET_POSE_BL
+            )
         }
         if (controls.resetX) {
-            bot.pinpoint?.reset(bot.pinpoint?.pose?.copy(
-                x = Constants.Misc.RESET_POSE_BL.x,
-                theta = Constants.Misc.RESET_POSE_BL.theta
-            ) ?: Constants.Misc.RESET_POSE_BL)
+            bot.pinpoint?.reset(
+                bot.pinpoint?.pose?.copy(
+                    x = Constants.Misc.RESET_POSE_BL.x,
+                    theta = Constants.Misc.RESET_POSE_BL.theta
+                ) ?: Constants.Misc.RESET_POSE_BL
+            )
         }
     }
 
@@ -225,14 +226,14 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
 
     private fun handleTurret() {
         if (autoTrack.state) {
-//Code if we want camera tracking, but for now odometry seems to work
+// Code if we want camera tracking, but for now odometry seems to work
 //            val tagDetections = bot.camera?.getProcessor<AprilTagProcessor>()?.detections
 //            val scorableClusters = tagDetections
 //                ?.filterIsInstance<AprilTagClusterDetection>()
-////                ?.filter { cluster ->
-////                    cluster.metadata.name.startsWith(bot.allianceColor.name.take(1), true) &&
-////                            abs(cluster.ftcPose.roll) < 90.0
-////                }
+// //                ?.filter { cluster ->
+// //                    cluster.metadata.name.startsWith(bot.allianceColor.name.take(1), true) &&
+// //                            abs(cluster.ftcPose.roll) < 90.0
+// //                }
 //                ?.filter { cluster ->
 //                    cluster.metadata.name.startsWith(bot.allianceColor.name.take(1), true)
 //                }
@@ -247,7 +248,6 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
 //                bot.turret?.aimAtHive(bot.pinpoint?.pose!!)
 //                cameraAiming = false
 //            }
-
 
             bot.turret?.aimAtHive(bot.pinpoint?.pose!!)
         } else {
@@ -276,7 +276,6 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
                 prepShooting = true
                 shooting = false
             }
-
         } else {
             bot.releaseServo?.close()
             shooting = false
@@ -289,7 +288,7 @@ class Teleop: BaseOpMode(BotType.COMP_BOT) {
             bot.led?.setColor(Color.GREEN)
         } else {
             bot.led?.setColor(
-                when(bot.allianceColor) {
+                when (bot.allianceColor) {
                     AllianceColor.RED -> Color.RED
                     AllianceColor.BLUE -> Color.BLUE
                     AllianceColor.NEUTRAL -> Color.PURPLE

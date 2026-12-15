@@ -23,26 +23,25 @@ object FileLogger {
     private var currentFile: File = initializeFile()
 
     enum class LogLevel(
-        val displayName: String,
+        val displayName: String
     ) {
         DEBUG("DEBUG"),
         INFO("INFO"),
         WARN("WARN"),
-        ERROR("ERROR"),
+        ERROR("ERROR")
     }
 
-    private fun initializeFile(): File =
-        try {
-            val file = File("$BASE_FILE_NAME.txt")
-            file.parentFile?.mkdirs()
-            if (!file.exists()) {
-                file.createNewFile()
-            }
-            file
-        } catch (e: Exception) {
-            // Fallback to a temp file if primary location fails
-            File.createTempFile("ftc_log", ".txt")
+    private fun initializeFile(): File = try {
+        val file = File("$BASE_FILE_NAME.txt")
+        file.parentFile?.mkdirs()
+        if (!file.exists()) {
+            file.createNewFile()
         }
+        file
+    } catch (e: Exception) {
+        // Fallback to a temp file if primary location fails
+        File.createTempFile("ftc_log", ".txt")
+    }
 
     private fun rotateFiles() {
         try {
@@ -75,7 +74,7 @@ object FileLogger {
     fun log(
         level: LogLevel,
         tag: String,
-        message: String,
+        message: String
     ) {
         try {
             val timestamp = dateFormatter.format(Date())
@@ -95,29 +94,28 @@ object FileLogger {
         }
     }
 
-    private fun shouldFlush(): Boolean =
-        queueSize > MAX_QUEUE_SIZE ||
-            (currentFile.exists() && currentFile.length() + queueSize > MAX_FILE_SIZE)
+    private fun shouldFlush(): Boolean = queueSize > MAX_QUEUE_SIZE ||
+        (currentFile.exists() && currentFile.length() + queueSize > MAX_FILE_SIZE)
 
     // Convenience methods for different log levels
     fun debug(
         tag: String,
-        message: String,
+        message: String
     ) = log(LogLevel.DEBUG, tag, message)
 
     fun info(
         tag: String,
-        message: String,
+        message: String
     ) = log(LogLevel.INFO, tag, message)
 
     fun warn(
         tag: String,
-        message: String,
+        message: String
     ) = log(LogLevel.WARN, tag, message)
 
     fun error(
         tag: String,
-        message: String,
+        message: String
     ) = log(LogLevel.ERROR, tag, message)
 
     /**

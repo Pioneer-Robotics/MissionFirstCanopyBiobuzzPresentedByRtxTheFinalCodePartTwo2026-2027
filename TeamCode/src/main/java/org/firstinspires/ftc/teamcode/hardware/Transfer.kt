@@ -24,7 +24,5 @@ class Transfer(
         motor.velocity = power * 2600
     }
 
-    fun getPower(): Double {
-        return motor.power
-    }
+    fun getPower(): Double = motor.power
 }

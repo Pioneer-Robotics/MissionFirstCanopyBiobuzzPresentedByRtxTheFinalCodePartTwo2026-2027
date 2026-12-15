@@ -16,14 +16,14 @@ import com.qualcomm.robotcore.hardware.HardwareMap
  */
 class Phone(
     private val hardwareMap: HardwareMap,
-    defaultColor: Int = Color.WHITE,
+    defaultColor: Int = Color.WHITE
 ) {
     private val relativeLayout: View by lazy {
         val relativeLayoutId =
             hardwareMap.appContext.resources.getIdentifier(
                 "RelativeLayout",
                 "id",
-                hardwareMap.appContext.packageName,
+                hardwareMap.appContext.packageName
             )
         (hardwareMap.appContext as Activity).findViewById<View?>(relativeLayoutId)?.apply {
             post { setBackgroundColor(defaultColor) }
@@ -42,7 +42,7 @@ class Phone(
 
     fun showAlert(
         title: String,
-        message: String,
+        message: String
     ) {
         val context = hardwareMap.appContext as Activity
         context.runOnUiThread {

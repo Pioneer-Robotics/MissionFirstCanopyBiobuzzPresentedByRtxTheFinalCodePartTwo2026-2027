@@ -4,11 +4,11 @@ import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
+import kotlin.math.abs
 import org.firstinspires.ftc.teamcode.hardware.Turret
 import org.firstinspires.ftc.teamcode.helpers.Chrono
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.Toggle
-import kotlin.math.abs
 
 @TeleOp
 class TurretTest : OpMode() {
@@ -17,9 +17,7 @@ class TurretTest : OpMode() {
     val POINT_RADIUS = 3.0
     val TOUCHPAD_SENSITIVITY = 72.0
 
-    fun fieldToDashboard(pose: Pose): Pose {
-        return Pose(pose.y - HALF_FIELD, -(pose.x - HALF_FIELD))
-    }
+    fun fieldToDashboard(pose: Pose): Pose = Pose(pose.y - HALF_FIELD, -(pose.x - HALF_FIELD))
 
     val dashboard: FtcDashboard = FtcDashboard.getInstance()
 
@@ -73,7 +71,6 @@ class TurretTest : OpMode() {
         telemetry.addData("Controlling Pose", if (poseToggle.state) "Goal Pose" else "Robot Pose")
         telemetry.update()
     }
-
 
     private fun updatePointFromTouchpad() {
         val fingerDown = gamepad1.touchpad_finger_1

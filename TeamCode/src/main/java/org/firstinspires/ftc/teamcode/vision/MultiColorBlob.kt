@@ -10,7 +10,7 @@ import org.firstinspires.ftc.vision.opencv.ColorRange
  */
 class MultiColorBlob(
     vararg targetColors: ColorRange,
-    draw: Boolean = false,
+    draw: Boolean = false
 ) {
     private val vps = targetColors.map { ColorBlob(it, draw) }
 
@@ -33,7 +33,7 @@ class MultiColorBlob(
     fun getBlobsByCriteria(
         criteria: BlobCriteria,
         minValue: Double,
-        maxValue: Double,
+        maxValue: Double
     ): List<Blob> = vps.flatMap { it.getBlobsByCriteria(criteria, minValue, maxValue) }
 
     /**

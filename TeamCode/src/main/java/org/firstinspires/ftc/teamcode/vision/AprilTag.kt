@@ -4,10 +4,10 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.robotcore.external.navigation.Position
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
+import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase
 import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
-import org.firstinspires.ftc.teamcode.Constants
 
 /**
  * AprilTag processor with camera offset configuration.
@@ -23,7 +23,7 @@ class AprilTag(
     private val rpy: List<Double> = Constants.Camera.RPY_OFFSET,
     private val distanceUnit: DistanceUnit = Constants.Camera.XYZ_UNITS,
     private val angleUnit: AngleUnit = Constants.Camera.RPY_UNITS,
-    private val draw: Boolean = false,
+    private val draw: Boolean = false
 ) : Processor {
     init {
         require(xyz.size == 3) { "xyz must have exactly 3 elements: [x, y, z]" }

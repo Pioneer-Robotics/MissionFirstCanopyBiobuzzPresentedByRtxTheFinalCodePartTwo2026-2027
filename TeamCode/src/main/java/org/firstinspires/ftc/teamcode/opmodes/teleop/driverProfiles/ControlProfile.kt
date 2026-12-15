@@ -38,7 +38,7 @@ interface ControlProfile {
     val incManFlywheel: Boolean
     val decManFlywheel: Boolean
 
-    //Resets
+    // Resets
     val resetBottomRight: Boolean
     val resetTopRight: Boolean
     val resetTopLeft: Boolean

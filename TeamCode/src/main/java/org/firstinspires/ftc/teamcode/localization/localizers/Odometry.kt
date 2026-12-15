@@ -10,9 +10,9 @@ import kotlin.math.PI
  */
 class Odometry(
     hardwareMap: HardwareMap,
-    private val name: String,
+    name: String,
     private val ticksPerRev: Double,
-    private val wheelDiameterCM: Double,
+    private val wheelDiameterCM: Double
 ) {
     private val odometer: DcMotorEx = hardwareMap.get(DcMotorEx::class.java, name)
 

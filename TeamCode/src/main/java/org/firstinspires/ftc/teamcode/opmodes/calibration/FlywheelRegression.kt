@@ -22,8 +22,8 @@ class FlywheelRegressionSimple : BaseOpMode(BotType.COMP_BOT) {
     override fun onLoop() {
         when (state) {
             0 -> {
-                if (gamepad1.rightBumperWasPressed())   vel += 50.0
-                if (gamepad1.leftBumperWasPressed())    vel -= 50.0
+                if (gamepad1.rightBumperWasPressed()) vel += 50.0
+                if (gamepad1.leftBumperWasPressed()) vel -= 50.0
                 bot.flywheel?.setVelocity(vel)
                 telemetry.addData("Flywheel Velocity Target", vel)
                 telemetry.addData("Flywheel Velocity Actual", bot.flywheel?.getVelocity())
@@ -37,8 +37,8 @@ class FlywheelRegressionSimple : BaseOpMode(BotType.COMP_BOT) {
             }
             1 -> {
                 telemetry.addLine("Move shooter one tile back")
-                if (gamepad1.rightBumperWasPressed())   vel += 50.0
-                if (gamepad1.leftBumperWasPressed())    vel -= 50.0
+                if (gamepad1.rightBumperWasPressed()) vel += 50.0
+                if (gamepad1.leftBumperWasPressed()) vel -= 50.0
                 bot.flywheel?.setVelocity(vel)
                 telemetry.addData("Flywheel Velocity Target", vel)
                 telemetry.addData("Flywheel Velocity Actual", bot.flywheel?.getVelocity())
@@ -52,8 +52,8 @@ class FlywheelRegressionSimple : BaseOpMode(BotType.COMP_BOT) {
             }
             2 -> {
                 telemetry.addLine("Move shooter one tile left")
-                if (gamepad1.rightBumperWasPressed())   vel += 50.0
-                if (gamepad1.leftBumperWasPressed())    vel -= 50.0
+                if (gamepad1.rightBumperWasPressed()) vel += 50.0
+                if (gamepad1.leftBumperWasPressed()) vel -= 50.0
                 bot.flywheel?.setVelocity(vel)
                 telemetry.addData("Flywheel Velocity Target", vel)
                 telemetry.addData("Flywheel Velocity Actual", bot.flywheel?.getVelocity())
@@ -67,8 +67,8 @@ class FlywheelRegressionSimple : BaseOpMode(BotType.COMP_BOT) {
             }
             3 -> {
                 telemetry.addLine("Move shooter one tile left")
-                if (gamepad1.rightBumperWasPressed())   vel += 50.0
-                if (gamepad1.leftBumperWasPressed())    vel -= 50.0
+                if (gamepad1.rightBumperWasPressed()) vel += 50.0
+                if (gamepad1.leftBumperWasPressed()) vel -= 50.0
                 bot.flywheel?.setVelocity(vel)
                 telemetry.addData("Flywheel Velocity Target", vel)
                 telemetry.addData("Flywheel Velocity Actual", bot.flywheel?.getVelocity())

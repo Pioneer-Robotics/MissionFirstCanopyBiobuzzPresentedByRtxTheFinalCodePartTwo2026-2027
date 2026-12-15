@@ -39,22 +39,27 @@ class DoubleFlywheelTest : OpMode() {
     var launched = false
 
     override fun init() {
-        flywheel = DualFlywheel(hardwareMap).apply{ init() }
-        transfer = Transfer(hardwareMap).apply{ init() }
+        flywheel = DualFlywheel(hardwareMap).apply { init() }
+        transfer = Transfer(hardwareMap).apply { init() }
     }
 
     override fun loop() {
-
         val t = System.nanoTime()
 
-        val speedMulti = if (gamepad1.right_bumper) 5.0 else if (gamepad1.left_bumper) 0.2 else 1.0
+        val speedMulti = if (gamepad1.right_bumper) {
+            5.0
+        } else if (gamepad1.left_bumper) {
+            0.2
+        } else {
+            1.0
+        }
 
-        if (gamepad1.dpadUpWasPressed()){
+        if (gamepad1.dpadUpWasPressed()) {
             targetVelocity += 50 * speedMulti
             power += 0.05 * speedMulti
         }
 
-        if (gamepad1.dpadDownWasPressed()){
+        if (gamepad1.dpadDownWasPressed()) {
             targetVelocity -= 50 * speedMulti
             power -= 0.05 * speedMulti
         }
@@ -70,8 +75,12 @@ class DoubleFlywheelTest : OpMode() {
 
         transferToggle.toggle(gamepad1.dpadRightWasPressed())
 
-        if (gamepad1.leftStickButtonWasPressed()) { transferPower -= 0.1 }
-        if (gamepad1.rightStickButtonWasPressed()) { transferPower += 0.1 }
+        if (gamepad1.leftStickButtonWasPressed()) {
+            transferPower -= 0.1
+        }
+        if (gamepad1.rightStickButtonWasPressed()) {
+            transferPower += 0.1
+        }
 
         val transferPower = if (gamepad1.dpad_left) -transferPower else transferPower
         if (transferToggle.state) {
@@ -82,12 +91,11 @@ class DoubleFlywheelTest : OpMode() {
 
         flywheel.update(-1.0)
 
-        if (flywheelToggle.state){
+        if (flywheelToggle.state) {
             flywheel.setVelocity(targetVelocity)
         } else {
             flywheel.setVelocity(0.0)
         }
-
 
         val currents = flywheel.getCurrents()
 

@@ -16,7 +16,7 @@ class ServoPair(
     private val servo2Name: String,
     private val servo1Range: Pair<Double, Double>,
     private val servo2Range: Pair<Double, Double>,
-    private val reversed: Boolean = true,
+    private val reversed: Boolean = true
 ) : HardwareComponent {
     private lateinit var servo1: Servo
     private lateinit var servo2: Servo

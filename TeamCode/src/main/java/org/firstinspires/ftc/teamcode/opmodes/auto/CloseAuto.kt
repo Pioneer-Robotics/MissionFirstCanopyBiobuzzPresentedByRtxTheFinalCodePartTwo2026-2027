@@ -15,6 +15,8 @@ import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.util.ElapsedTime
+import kotlin.math.abs
+import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
 import org.firstinspires.ftc.teamcode.hardware.Camera
 import org.firstinspires.ftc.teamcode.hardware.DualFlywheel
 import org.firstinspires.ftc.teamcode.hardware.FlowerRamp
@@ -31,8 +33,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants
 import org.firstinspires.ftc.teamcode.vision.AprilTag
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
-import kotlin.math.abs
-import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
 
 @Autonomous(name = "Close Auto", group = "Autonomous")
 class CloseAuto : OpMode() {
@@ -65,7 +65,7 @@ class CloseAuto : OpMode() {
     private val shootFar = poseFactory.of(15.0, 24.0, 180.0)
     private val shootFar2 = poseFactory.of(27.0, 60.0, 180.0)
     private val shootClose = poseFactory.of(124.0, 60.0, 180.0)
-    private val flowerFar = poseFactory.of(10.5,45.0, 180.0)
+    private val flowerFar = poseFactory.of(10.5, 45.0, 180.0)
     private val prepFlowerClose = poseFactory.of(96.0, 27.0, 270.0)
     private val flowerClose = poseFactory.of(92.0, 10.5, 270.0)
     private val park1 = poseFactory.of(24.0, 10.0, 90.0)
@@ -188,17 +188,15 @@ class CloseAuto : OpMode() {
     }
 
     // Pedro ivy commands
-    private fun shoot(): Command {
-        return sequential(
-            instant { transfer?.setPower(0.0) },
-            instant { releaseServo?.open() }, // Release shooter servo
-            waitMs(PioneerConstants.Turret.RELEASE_TIME_TORQUE.toDouble()), // Wait for servo
-            instant { transfer?.setPower(PioneerConstants.Transfer.SHOOT_POWER) },
-            waitMs(1000.0), // Wait for shooter
-            instant { releaseServo?.close() }, // Close shooter servo
-            instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) }
-        )
-    }
+    private fun shoot(): Command = sequential(
+        instant { transfer?.setPower(0.0) },
+        instant { releaseServo?.open() }, // Release shooter servo
+        waitMs(PioneerConstants.Turret.RELEASE_TIME_TORQUE.toDouble()), // Wait for servo
+        instant { transfer?.setPower(PioneerConstants.Transfer.SHOOT_POWER) },
+        waitMs(1000.0), // Wait for shooter
+        instant { releaseServo?.close() }, // Close shooter servo
+        instant { transfer?.setPower(PioneerConstants.Transfer.LOAD_POWER) }
+    )
 
     private fun updateHiveVision() {
         val detections = turretCamera?.getProcessor<AprilTagProcessor>()?.detections ?: return

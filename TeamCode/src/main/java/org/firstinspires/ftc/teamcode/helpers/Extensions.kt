@@ -6,8 +6,8 @@ import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.commands.Commands.waitMs
 import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
-import org.firstinspires.ftc.teamcode.pedroPathing.Constants
 import kotlin.enums.enumEntries
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants
 
 /** Returns the next enum entry in a cyclic manner. */
 inline fun <reified T : Enum<T>> T.next(step: Int = 1): T {
@@ -26,20 +26,15 @@ fun Command.withMaxVelocity(velocity: Double): Command {
     )
 }
 
-fun com.pedropathing.math.Pose.toPioneerPose(): Pose {
-    return Pose(this.x(), this.y(), this.heading())
-}
+fun com.pedropathing.math.Pose.toPioneerPose(): Pose = Pose(this.x(), this.y(), this.heading())
 
-fun Command.withTimeout(timeoutMs: Double, onTimeout: () -> Unit = {}): Command =
-    race(
-        this,
-        sequential(
-            waitMs(timeoutMs),
-            instant { onTimeout() }
-        )
+fun Command.withTimeout(timeoutMs: Double, onTimeout: () -> Unit = {}): Command = race(
+    this,
+    sequential(
+        waitMs(timeoutMs),
+        instant { onTimeout() }
     )
+)
 
 // Same but stopping follower
-fun Command.withTimeout(timeoutMs: Double, follower: Follower): Command =
-    withTimeout(timeoutMs) { follower.stop() }
-
+fun Command.withTimeout(timeoutMs: Double, follower: Follower): Command = withTimeout(timeoutMs) { follower.stop() }

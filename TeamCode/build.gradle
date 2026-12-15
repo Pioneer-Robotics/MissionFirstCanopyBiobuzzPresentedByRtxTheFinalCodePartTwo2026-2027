@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 buildscript {
     repositories {
         mavenCentral()
@@ -14,6 +16,7 @@ buildscript {
 apply plugin: 'com.android.application'
 apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jlleitschuh.gradle.ktlint'
 
 //
 // build.gradle in TeamCode
@@ -41,11 +44,22 @@ android {
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
+        jvmTarget.set(JvmTarget.JVM_1_8)
     }
 }
 
 dependencies {
     implementation project(':FtcRobotController')
     implementation 'dev.frozenmilk.sinister:Sloth:0.3.2'
+}
+
+ktlint {
+    android = true
+    outputToConsole = true
+    ignoreFailures = false
+
+    filter {
+        exclude("**/build/**")
+        exclude("**/generated/**")
+    }
 }

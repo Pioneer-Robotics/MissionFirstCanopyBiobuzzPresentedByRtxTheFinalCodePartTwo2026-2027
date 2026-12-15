@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.helpers
 
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
-import org.firstinspires.ftc.teamcode.pioneerPathing.paths.Path
+import com.pedropathing.paths.Path
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -24,7 +24,7 @@ object DashboardPlotter {
         return Pose(
             x = (pose.y * scale) - 72.5, // Offset to center the field
             y = (-pose.x * scale) + 72.5,
-            theta = pose.theta,
+            theta = pose.theta
         )
     }
 
@@ -32,7 +32,7 @@ object DashboardPlotter {
         packet: TelemetryPacket,
         position: Pose?,
         showPathTaken: Boolean = true,
-        color: String = "#000000",
+        color: String = "#000000"
     ) {
         val pose = toDashboardCoordinates(position ?: return)
         previousPositions.add(pose)
@@ -46,7 +46,7 @@ object DashboardPlotter {
                 Pose(-8.0, -8.0), // Top-left
                 Pose(8.0, -8.0), // Top-right
                 Pose(8.0, 8.0), // Bottom-right
-                Pose(-8.0, 8.0), // Bottom-left
+                Pose(-8.0, 8.0) // Bottom-left
             )
 
         // Rotate corners by robot heading and translate to robot position
@@ -57,7 +57,7 @@ object DashboardPlotter {
                 Pose(
                     x = pose.x + (corner.x * cosTheta - corner.y * sinTheta),
                     y = pose.y + (corner.x * sinTheta + corner.y * cosTheta),
-                    theta = 0.0,
+                    theta = 0.0
                 )
             }
 
@@ -66,7 +66,7 @@ object DashboardPlotter {
             .setStroke(color)
             .strokePolygon(
                 rotatedCorners.map { it.x }.toDoubleArray() + rotatedCorners[0].x,
-                rotatedCorners.map { it.y }.toDoubleArray() + rotatedCorners[0].y,
+                rotatedCorners.map { it.y }.toDoubleArray() + rotatedCorners[0].y
             )
 
         if (showPathTaken) {
@@ -74,7 +74,7 @@ object DashboardPlotter {
                 .fieldOverlay()
                 .strokePolyline(
                     previousPositions.map { it.x }.toDoubleArray(),
-                    previousPositions.map { it.y }.toDoubleArray(),
+                    previousPositions.map { it.y }.toDoubleArray()
                 )
         }
     }
@@ -82,13 +82,13 @@ object DashboardPlotter {
     fun plotPath(
         packet: TelemetryPacket,
         path: Path,
-        color: String = "#0000FF",
+        color: String = "#0000FF"
     ) {
         // Plot the path as a polyline with 100 samples
         val points =
             (0 until 100).map { i ->
                 val t = i / 99.0 // Normalize t to [0, 1]
-                toDashboardCoordinates(path.getPoint(t))
+                toDashboardCoordinates(path.get(t).toPioneerPose())
             }
 
         packet
@@ -96,14 +96,14 @@ object DashboardPlotter {
             .setStroke(color)
             .strokePolyline(
                 points.map { it.x }.toDoubleArray(),
-                points.map { it.y }.toDoubleArray(),
+                points.map { it.y }.toDoubleArray()
             )
     }
 
     fun plotPoint(
         packet: TelemetryPacket,
         point: Pose,
-        color: String = "#FF0000",
+        color: String = "#FF0000"
     ) {
         val dashboardPoint = toDashboardCoordinates(point)
         packet
@@ -116,7 +116,7 @@ object DashboardPlotter {
         packet: TelemetryPacket,
         center: Pose,
         radius: Double,
-        color: String = "#FF0000",
+        color: String = "#FF0000"
     ) {
         val dashboardCenter = toDashboardCoordinates(center)
         val scaledRadius = radius * 160.0 / 366.0 // Scale radius to match field size
