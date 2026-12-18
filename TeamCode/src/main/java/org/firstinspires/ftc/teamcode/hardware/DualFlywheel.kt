@@ -125,15 +125,15 @@ class DualFlywheel(
 
     fun getVelocities(): Pair<Double, Double> = Pair(motor1.velocity, motor2.velocity)
 
-    private fun distToVel(dist: Double): Double {
-//        return 7.45 * dist + 1695.85
-        return 6.63064 * dist + 1727.45158
+    private fun velRegression(r: Double, theta: Double): Double {
+        return 6.63064 * r + 1727.45158
     }
 
     fun shootAtHive(robotPose: Pose) {
         val target = if (robotPose.x < 72) Points.LEFT_HIVE else Points.RIGHT_HIVE
         val dist = robotPose.distanceTo(target)
-        val velocity = distToVel(dist)
+        val angle = robotPose.angleTo(target)
+        val velocity = velRegression(dist, angle)
 
         setVelocity(velocity)
     }
@@ -155,8 +155,9 @@ class DualFlywheel(
         val flightDisplacement = velPar * flightTime
         val effTarget = target - flightDisplacement
 
-        val dist = (effTarget - robotPose).getLength()
-        val velocity = distToVel(dist)
+        val dist = robotPose.distanceTo(effTarget)
+        val angle = robotPose.angleTo(target)
+        val velocity = velRegression(dist, angle)
 
         setVelocity(velocity)
     }
