@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.biobuzz.Points
 import org.firstinspires.ftc.teamcode.helpers.PIDController
 import org.firstinspires.ftc.teamcode.helpers.Pose
+import org.firstinspires.ftc.teamcode.helpers.ShotSolver
 
 class DualFlywheel(
     private val hardwareMap: HardwareMap,
@@ -125,40 +126,23 @@ class DualFlywheel(
 
     fun getVelocities(): Pair<Double, Double> = Pair(motor1.velocity, motor2.velocity)
 
-    private fun velRegression(r: Double, theta: Double): Double {
-        return 6.63064 * r + 1727.45158
-    }
 
     fun shootAtHive(robotPose: Pose) {
-        val target = if (robotPose.x < 72) Points.LEFT_HIVE else Points.RIGHT_HIVE
-        val dist = robotPose.distanceTo(target)
-        val angle = robotPose.angleTo(target)
-        val velocity = velRegression(dist, angle)
-
-        setVelocity(velocity)
+        val target = ShotSolver.hive(robotPose)
+        val r = robotPose.distanceTo(target)
+        val theta = robotPose.angleTo(target)
+        setVelocity(velRegression(r, theta))
     }
 
-    // Very basic, assumes a constant flight time of 0.6 seconds
-    // (not unreasonable given farther shot = higher power and faster ball).
     fun shootAtHiveMoving(robotPose: Pose) {
-        val target = if (robotPose.x < 72) Points.LEFT_HIVE else Points.RIGHT_HIVE
-        val dx = target.x - robotPose.x
-        val dy = target.y - robotPose.y
+        val target = ShotSolver.hive(robotPose)
+        val effTarget = ShotSolver.effectiveTarget(robotPose, target)
+        val r = robotPose.distanceTo(effTarget)
+        val theta = robotPose.angleTo(effTarget)
+        setVelocity(velRegression(r, theta))
+    }
 
-        val robotVel = Pose(robotPose.vx, robotPose.vy)
-        val parDir = Pose(dx, dy).normalize()
-        val velPar = robotVel.proj(parDir) // Effective velocity of the robot that matters for flywheel speed
-
-        val flightTime = 0.6
-
-        // After its flight, the robot's velocity will mess up the position of the ball by this much
-        val flightDisplacement = velPar * flightTime
-        val effTarget = target - flightDisplacement
-
-        val dist = robotPose.distanceTo(effTarget)
-        val angle = robotPose.angleTo(target)
-        val velocity = velRegression(dist, angle)
-
-        setVelocity(velocity)
+    private fun velRegression(r: Double, theta: Double): Double {
+        return 6.63064 * r + 1727.45158
     }
 }

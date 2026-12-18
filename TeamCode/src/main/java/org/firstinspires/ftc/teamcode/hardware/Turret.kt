@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.Constants.Turret as T
 import org.firstinspires.ftc.teamcode.biobuzz.Points
 import org.firstinspires.ftc.teamcode.helpers.MathUtils
 import org.firstinspires.ftc.teamcode.helpers.Pose
+import org.firstinspires.ftc.teamcode.helpers.ShotSolver
 import org.firstinspires.ftc.teamcode.helpers.TransferData
 
 class Turret(
@@ -61,28 +62,13 @@ class Turret(
     }
 
     fun aimAtHive(robotPose: Pose) {
-        val target = if (robotPose.x < 72) Points.LEFT_HIVE else Points.RIGHT_HIVE
+        val target = ShotSolver.hive(robotPose)
         aimAtPos(robotPose, target)
     }
 
-    // Very basic, assumes a constant flight time of 0.6 seconds
-    // (not unreasonable given farther shot = higher power and faster ball).
     fun aimAtHiveMoving(robotPose: Pose) {
-        val target = if (robotPose.x < 72) Points.LEFT_HIVE else Points.RIGHT_HIVE
-        val dx = target.x - robotPose.x
-        val dy = target.y - robotPose.y
-
-        val robotVel = Pose(robotPose.vx, robotPose.vy)
-
-        val perpDir = Pose(-dy, dx).normalize() // Direction of bot necessitating an angle change
-        val velPerp = robotVel.proj(perpDir) // Effective velocity of the robot that matters for turret angle
-
-        val flightTime = 0.6
-
-        // After its flight, the robot's velocity will mess up the position of the ball by this much
-        val flightDisplacement = velPerp * flightTime
-        val effTarget = target - flightDisplacement
-
+        val target = ShotSolver.hive(robotPose)
+        val effTarget = ShotSolver.effectiveTarget(robotPose, target)
         aimAtPos(robotPose, effTarget)
     }
 }
