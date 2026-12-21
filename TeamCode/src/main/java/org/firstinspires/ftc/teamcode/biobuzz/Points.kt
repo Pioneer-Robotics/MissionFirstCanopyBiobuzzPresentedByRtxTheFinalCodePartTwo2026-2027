@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.biobuzz
 
 import org.firstinspires.ftc.teamcode.helpers.Pose
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterMetadata
 
 /*
                             Other Alliance
@@ -24,7 +25,6 @@ import org.firstinspires.ftc.teamcode.helpers.Pose
 // This game is symmetrical, the points are from the current alliance's perspective
 // All points are in inches
 object Points {
-
     // Key positions on the field
     val ORIGIN = Pose(0.0, 0.0)
     val LEFT_HIVE = Pose(56.25, 57.5)
@@ -34,4 +34,9 @@ object Points {
     val BOTTOM_RIGHT_REACHABLE = Pose(135.5, 9.0)
     val TOP_RIGHT_REACHABLE = Pose(135.5, 135.0)
     val TOP_LEFT_REACHABLE = Pose(8.5, 135.0)
+
+    // April tag positions
+    fun aprilTagPosition(metadata: AprilTagClusterMetadata): Pose = when (metadata.name) {
+        else -> Pose()
+    }
 }
