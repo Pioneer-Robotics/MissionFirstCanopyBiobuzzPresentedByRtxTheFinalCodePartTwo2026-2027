@@ -29,6 +29,7 @@ class DualFlywheel(
     private var bangBangTolerancePercent = 0.01
 
     private var targetVelocity = 0.0
+    private var power = 0.0
 
     override fun init() {
         motor1 = hardwareMap.get(DcMotorEx::class.java, motor1Name)
@@ -37,11 +38,6 @@ class DualFlywheel(
         // Set up motors
         motor1.direction = DcMotorSimple.Direction.REVERSE
         motor2.direction = DcMotorSimple.Direction.FORWARD
-
-        motor1.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
-        motor2.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
-        motor1.mode = DcMotor.RunMode.RUN_USING_ENCODER
-        motor2.mode = DcMotor.RunMode.RUN_USING_ENCODER
 
         motor1.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
         motor2.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
@@ -62,13 +58,15 @@ class DualFlywheel(
         val averageVel = (motor1.velocity + motor2.velocity) / 2.0
         val error = targetVelocity - averageVel
 
-        val power = if (error > targetVelocity * bangBangTolerancePercent) {
-            1.0 // far below target: full power for fast recovery
-        } else {
-            // near or above target: feedforward + P on the average
-            val correction = motor1PID.update(error, dt)
-            (F * targetVelocity + correction).coerceIn(0.0, 1.0)
-        }
+//        val power = if (error > targetVelocity * bangBangTolerancePercent) {
+//            1.0 // far below target: full power for fast recovery
+//        } else {
+//            // near or above target: feedforward + P on the average
+//            val correction = motor1PID.update(error, dt)
+//            (F * targetVelocity + correction).coerceIn(0.0, 1.0)
+//        }
+        power = (F * targetVelocity/* + motor1PID.update(error, dt)*/).coerceIn(0.0, 1.0)
+        // FIXME: Add back in bang bang
 
         motor1.power = power
         motor2.power = -power
@@ -125,6 +123,8 @@ class DualFlywheel(
     }
 
     fun getVelocities(): Pair<Double, Double> = Pair(motor1.velocity, motor2.velocity)
+
+    fun getPower(): Double = power
 
 
     fun shootAtHive(robotPose: Pose) {

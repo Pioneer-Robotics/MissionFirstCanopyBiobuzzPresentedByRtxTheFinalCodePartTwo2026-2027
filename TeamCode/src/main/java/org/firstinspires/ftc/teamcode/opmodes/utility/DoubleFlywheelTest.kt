@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.hardware.DualFlywheel
 import org.firstinspires.ftc.teamcode.hardware.Transfer
+import org.firstinspires.ftc.teamcode.helpers.Chrono
 import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.Toggle
 import org.firstinspires.ftc.teamcode.helpers.next
@@ -18,12 +19,12 @@ class DoubleFlywheelTest : OpMode() {
 
     val dashboardTelemetry = FtcDashboard.getInstance().telemetry
     var targetVelocity = 0.0
-    var power = 0.0
     var transferPower = 0.5
 
     var flywheelToggle: Toggle = Toggle(false)
-    var velToggle: Toggle = Toggle(true)
     var transferToggle: Toggle = Toggle(false)
+
+    val chrono = Chrono()
 
     enum class TelemetryPage {
         BASIC,
@@ -41,6 +42,7 @@ class DoubleFlywheelTest : OpMode() {
     override fun init() {
         flywheel = DualFlywheel(hardwareMap).apply { init() }
         transfer = Transfer(hardwareMap).apply { init() }
+        chrono.reset()
     }
 
     override fun loop() {
@@ -56,21 +58,17 @@ class DoubleFlywheelTest : OpMode() {
 
         if (gamepad1.dpadUpWasPressed()) {
             targetVelocity += 50 * speedMulti
-            power += 0.05 * speedMulti
         }
 
         if (gamepad1.dpadDownWasPressed()) {
             targetVelocity -= 50 * speedMulti
-            power -= 0.05 * speedMulti
         }
 
         if (gamepad1.crossWasPressed()) {
-            power = 0.0
             targetVelocity = 0.0
             flywheel.setVelocity(0.0)
         }
 
-        velToggle.toggle(gamepad1.cross)
         flywheelToggle.toggle(gamepad1.square)
 
         transferToggle.toggle(gamepad1.dpadRightWasPressed())
@@ -89,7 +87,7 @@ class DoubleFlywheelTest : OpMode() {
             transfer.setPower(0.0)
         }
 
-        flywheel.update(-1.0)
+        flywheel.update(chrono.dt)
 
         if (flywheelToggle.state) {
             flywheel.setVelocity(targetVelocity)
@@ -125,11 +123,8 @@ class DoubleFlywheelTest : OpMode() {
             TelemetryPage.BASIC -> {
                 telemetry.addData("Running", flywheelToggle.state)
                 telemetry.addData("Velocity", flywheel.getVelocity())
-                if (velToggle.state) {
-                    telemetry.addData("Target Velocity", targetVelocity)
-                } else {
-                    telemetry.addData("Power", power)
-                }
+                telemetry.addData("Target Velocity", targetVelocity)
+                telemetry.addData("Power", flywheel.getPower())
                 telemetry.addData("Transfer Power", transfer.getPower())
                 telemetry.addLine("Press CIRCLE (Page 1/4)")
             }
@@ -138,8 +133,6 @@ class DoubleFlywheelTest : OpMode() {
                 telemetry.addLine("Press DPAD_UP to increase target velocity/power")
                 telemetry.addLine("Press DPAD_DOWN to decrease target velocity/power")
                 telemetry.addLine("Press SQUARE to start/stop flywheel")
-                telemetry.addLine("Press CROSS to switch velocity/power")
-                telemetry.addLine("Press TRIANGLE to toggle leader/follower system")
                 telemetry.addLine("Press DPAD_RIGHT to toggle transfer")
                 telemetry.addLine("Press DPAD_LEFT to reverse transfer")
                 telemetry.addLine("Press LEFT/RIGHT_STICK_BUTTON to decrease/increase transfer speed")
@@ -150,17 +143,13 @@ class DoubleFlywheelTest : OpMode() {
             TelemetryPage.INFO -> {
                 telemetry.addData("Running", flywheelToggle.state)
                 telemetry.addData("Velocity", flywheel.getVelocity())
+                telemetry.addData("Target Velocity", targetVelocity)
                 telemetry.addData("Transfer Power", transfer.getPower())
                 telemetry.addData("Spinup Time", spinupTime)
-                if (velToggle.state) {
-                    telemetry.addData("Target Velocity", targetVelocity)
-                } else {
-                    telemetry.addData("Power", power)
-                }
                 telemetry.addData("Current 1", currents.first)
                 telemetry.addData("Current 2", currents.second)
 
-                telemetry.addData("Loop dt", dt)
+                telemetry.addData("Loop dt", chrono.peek())
                 telemetry.addData("Used memory", memUsed)
                 telemetry.addData("Total memory", memTot)
 
@@ -170,25 +159,19 @@ class DoubleFlywheelTest : OpMode() {
             TelemetryPage.ALL -> {
                 telemetry.addData("Running", flywheelToggle.state)
                 telemetry.addData("Velocity", flywheel.getVelocity())
+                telemetry.addData("Target Velocity", targetVelocity)
                 telemetry.addData("Transfer Power", transfer.getPower())
                 telemetry.addData("Spinup Time", spinupTime)
-                if (velToggle.state) {
-                    telemetry.addData("Target Velocity", targetVelocity)
-                } else {
-                    telemetry.addData("Power", power)
-                }
                 telemetry.addData("Current 1", currents.first)
                 telemetry.addData("Current 2", currents.second)
 
-                telemetry.addData("Loop dt", dt)
+                telemetry.addData("Loop dt", chrono.peek())
                 telemetry.addData("Used memory", memUsed)
                 telemetry.addData("Total memory", memTot)
 
                 telemetry.addLine("Press DPAD_UP to increase target velocity/power")
                 telemetry.addLine("Press DPAD_DOWN to decrease target velocity/power")
                 telemetry.addLine("Press SQUARE to start/stop flywheel")
-                telemetry.addLine("Press CROSS to switch velocity/power")
-                telemetry.addLine("Press TRIANGLE to toggle leader/follower system")
                 telemetry.addLine("Press DPAD_RIGHT to toggle transfer")
                 telemetry.addLine("Press DPAD_LEFT to reverse transfer")
                 telemetry.addLine("Press LEFT/RIGHT_STICK_BUTTON to decrease/increase transfer speed")
@@ -200,9 +183,10 @@ class DoubleFlywheelTest : OpMode() {
         telemetry.update()
 
         dashboardTelemetry.addData("Velocity", flywheel.getVelocity())
+        dashboardTelemetry.addData("Target Velocity", targetVelocity)
         dashboardTelemetry.addData("Current 1", currents.first)
         dashboardTelemetry.addData("Current 2", currents.second)
-        dashboardTelemetry.addData("Loop dt", dt)
+        dashboardTelemetry.addData("Loop dt", chrono.peek())
         dashboardTelemetry.addData("Used memory", memUsed)
         dashboardTelemetry.update()
     }
