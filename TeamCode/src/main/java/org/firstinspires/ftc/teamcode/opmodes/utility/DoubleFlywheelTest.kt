@@ -144,6 +144,8 @@ class DoubleFlywheelTest : OpMode() {
                 telemetry.addData("Running", flywheelToggle.state)
                 telemetry.addData("Velocity", flywheel.getVelocity())
                 telemetry.addData("Target Velocity", targetVelocity)
+                telemetry.addData("F Power", targetVelocity * flywheel.F)
+                telemetry.addData("Other Power", flywheel.getPower() - targetVelocity * flywheel.F)
                 telemetry.addData("Transfer Power", transfer.getPower())
                 telemetry.addData("Spinup Time", spinupTime)
                 telemetry.addData("Current 1", currents.first)

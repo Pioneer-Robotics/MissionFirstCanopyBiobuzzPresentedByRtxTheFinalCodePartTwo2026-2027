@@ -20,13 +20,13 @@ class DualFlywheel(
     private lateinit var motor1: DcMotorEx
     private lateinit var motor2: DcMotorEx
 
-    private val motor1PID = PIDController(0.00075, 0.0, 0.0)
-    private val motor2PID = PIDController(0.00075, 0.0, 0.0)
-    private val F = 0.0004
+    private val motor1PID = PIDController(0.00175, 0.0, 0.0)
+    private val motor2PID = PIDController(0.00175, 0.0, 0.0)
+    val F = 0.0004
 
     private var bangBang = true
     private var on = false // For bang bang
-    private var bangBangTolerancePercent = 0.01
+    private var bangBangTolerancePercent = 0.02
 
     private var targetVelocity = 0.0
     private var power = 0.0
@@ -58,15 +58,14 @@ class DualFlywheel(
         val averageVel = (motor1.velocity + motor2.velocity) / 2.0
         val error = targetVelocity - averageVel
 
-//        val power = if (error > targetVelocity * bangBangTolerancePercent) {
-//            1.0 // far below target: full power for fast recovery
-//        } else {
-//            // near or above target: feedforward + P on the average
-//            val correction = motor1PID.update(error, dt)
-//            (F * targetVelocity + correction).coerceIn(0.0, 1.0)
-//        }
-        power = (F * targetVelocity/* + motor1PID.update(error, dt)*/).coerceIn(0.0, 1.0)
-        // FIXME: Add back in bang bang
+        power = if (error > targetVelocity * bangBangTolerancePercent) {
+            1.0 // far below target: full power for fast recovery
+        } else {
+            // near or above target: feedforward + P on the average
+            val correction = motor1PID.update(error, dt)
+            (F * targetVelocity + correction).coerceIn(0.0, 1.0)
+        }
+//        power = (F * targetVelocity + motor1PID.update(error, dt)).coerceIn(0.0, 1.0)
 
         motor1.power = power
         motor2.power = -power
