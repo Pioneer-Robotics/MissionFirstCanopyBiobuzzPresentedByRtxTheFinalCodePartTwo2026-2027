@@ -36,7 +36,7 @@ object Points {
     val TOP_LEFT_REACHABLE = Pose(8.5, 135.0)
 
     // April tag positions
-    fun aprilTagPosition(metadata: AprilTagClusterMetadata): Pose = when (metadata.name) {
+    fun aprilTagPosition(metadata: AprilTagClusterMetadata, cellUp: Boolean): Pose = when (metadata.name) {
         else -> Pose()
     }
 }

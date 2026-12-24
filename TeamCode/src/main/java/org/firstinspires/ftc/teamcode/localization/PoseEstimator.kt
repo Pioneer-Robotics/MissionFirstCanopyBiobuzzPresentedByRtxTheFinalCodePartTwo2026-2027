@@ -59,20 +59,20 @@ class PoseEstimator(
     /**
      * Call once per NEW camera frame.
      *
-     * @param latencySec how old the frame is
+     * @param latencyMs how old the frame is
      * @param xyStd vision position standard deviation, inches
      * @param headingStd radians, or null to ignore camera heading
      * @return true if the measurement was accepted
      */
     fun addVision(
         vision: Pose,
-        latencySec: Double,
+        latencyMs: Double,
         xyStd: Double,
         headingStd: Double? = null,
         nowNanos: Long = System.nanoTime()
     ): Boolean {
         val current = lastOdom ?: return false
-        val captureTime = nowNanos - (latencySec * 1e9).toLong()
+        val captureTime = nowNanos - (latencyMs * 1e6).toLong()
         val atCapture = history.lastOrNull { it.first <= captureTime }?.second ?: return false
 
         // Latency compensation: move the measurement by how far we drove since the frame
