@@ -11,8 +11,10 @@ import kotlin.math.sin
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.general.AllianceColor
+import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.MathUtils
 import org.firstinspires.ftc.teamcode.helpers.Pose
+import org.firstinspires.ftc.teamcode.helpers.ShotSolver
 import org.firstinspires.ftc.teamcode.helpers.Toggle
 import org.firstinspires.ftc.teamcode.helpers.TransferData
 import org.firstinspires.ftc.teamcode.helpers.next
@@ -305,10 +307,13 @@ class Teleop : BaseOpMode(BotType.COMP_BOT) {
         addTelemetryData("Flywheel Velocity 1", bot.flywheel?.getVelocities()?.first, Verbose.INFO)
         addTelemetryData("Flywheel Velocity 2", bot.flywheel?.getVelocities()?.second, Verbose.INFO)
         addTelemetryData("Flywheel On", flywheelToggle.state, Verbose.INFO)
+        addTelemetryData("r", bot.pinpoint!!.pose.distanceTo(ShotSolver.hive(bot.pinpoint!!.pose)), Verbose.INFO)
 //        addTelemetryData("Camera Aiming", cameraAiming, Verbose.INFO)
         addTelemetryData("Turret angle", bot.turret?.getAngle(), Verbose.INFO)
-        addTelemetryData("Turret error", abs((bot.turret?.targetAngle ?: 0.0) - (bot.turret?.getAngle() ?: 0.0)), Verbose.INFO)
+        addTelemetryData("Turret target", (bot.turret?.targetAngle ?: 0.0), Verbose.INFO)
+        addTelemetryData("Turret error", (bot.turret?.targetAngle ?: 0.0) - (bot.turret?.getAngle() ?: 0.0), Verbose.INFO)
 //        addTelemetryData("Error Degrees", errorDegrees, Verbose.DEBUG)
+        addTelemetryData("dt", dt, Verbose.INFO)
 
         addTelemetryData("Field Centric", fieldCentricToggle.state, Verbose.INFO)
         addTelemetryData("Velocity", "vx: %.2f, vy: %.2f".format(bot.pinpoint?.pose?.vx, bot.pinpoint?.pose?.vy), Verbose.DEBUG)
@@ -316,6 +321,11 @@ class Teleop : BaseOpMode(BotType.COMP_BOT) {
         addTelemetryData("Current Draw (mA)", bot.hubPower?.getCurrentDraw(), Verbose.INFO)
         addTelemetryData("Charged Used (mAh)", bot.hubPower?.getChargeUsed(), Verbose.INFO)
         addTelemetryData("Average Current Draw (mA)", bot.hubPower?.getAverageCurrent(), Verbose.DEBUG)
+
+        FileLogger.info("Acceleration Y", "${bot.pinpoint?.pose?.ay}")
+        FileLogger.info("Acceleration X", "${bot.pinpoint?.pose?.ax}")
+        FileLogger.info("Acceleration R", "${bot.pinpoint?.pose?.alpha}")
+        FileLogger.info("Theta", "${bot.pinpoint?.pose?.theta}")
     }
 
     private fun handleDashboard() {
@@ -330,4 +340,5 @@ class Teleop : BaseOpMode(BotType.COMP_BOT) {
 //        packet.put("Flywheel Power", bot.flywheel?.motor1?.power)
         dashboard.sendTelemetryPacket(packet)
     }
+
 }

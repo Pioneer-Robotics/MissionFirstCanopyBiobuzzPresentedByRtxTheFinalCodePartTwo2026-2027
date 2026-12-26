@@ -132,12 +132,12 @@ object Constants {
     @Config
     object Turret {
         // Turret PID
+//        val kP = 0.00025
+//        val kI = 0.030
+//        val kD = 0.00001
         val kP = 0.00025
-        val kI = 0.030
-        val kD = 0.00001
-//        @JvmField var kP = 0.00085
-//        @JvmField var kI = 0.025
-//        @JvmField var kD = 0.00004
+        val kI = 0.05
+        val kD = 0.0001
 
         const val MIN_ANGLE_DEG = -160.0
         const val MAX_ANGLE_DEG = 200.0
@@ -152,10 +152,10 @@ object Constants {
         const val RELEASE_OPEN = 0.0
         const val RELEASE_CLOSE = 1.0
 
-        const val FLOWER_DOWN_1 = 0.65
-        const val FLOWER_UP_1 = 0.23
-        const val FLOWER_UP_2 = 0.38
-        const val FLOWER_DOWN_2 = 0.77
+        const val FLOWER_DOWN_1 = 0.6643
+        const val FLOWER_UP_1 = 0.2984
+        const val FLOWER_UP_2 = 0.315
+        const val FLOWER_DOWN_2 = 0.6875
     }
 
     @Config

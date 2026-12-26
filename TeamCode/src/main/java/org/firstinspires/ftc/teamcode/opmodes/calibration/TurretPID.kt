@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.helpers.Chrono
 class TurretPID : OpMode() {
     lateinit var turret: Turret
     val chrono = Chrono(false, units = DurationUnit.MILLISECONDS)
+    var target = 0.0
 
     override fun init() {
         turret = Turret(hardwareMap).apply { init() }
@@ -21,16 +22,17 @@ class TurretPID : OpMode() {
         chrono.update()
         turret.update(chrono.dt)
         if (gamepad1.circle) {
-            turret.gotoAngle(90.0)
+            target = 90.0
         } else {
-            turret.gotoAngle(0.0)
+            target = 0.0
         }
+        turret.gotoAngle(target)
 
         FtcDashboard.getInstance().telemetry.addData("Turret Angle", turret.getAngle())
+        FtcDashboard.getInstance().telemetry.addData("Target Angle", target)
         FtcDashboard.getInstance().telemetry.addData("Turret kP", Constants.Turret.kP)
         FtcDashboard.getInstance().telemetry.addData("Turret kI", Constants.Turret.kI)
         FtcDashboard.getInstance().telemetry.addData("Turret kD", Constants.Turret.kD)
-        FtcDashboard.getInstance().telemetry.update()
         FtcDashboard.getInstance().telemetry.update()
     }
 }

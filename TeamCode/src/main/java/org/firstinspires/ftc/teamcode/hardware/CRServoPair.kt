@@ -21,7 +21,6 @@ class CRServoPair(
     private val reverseServo: Boolean = true,
     private val reverseEncoder: Boolean = true,
     private val encoderResolution: Int = 20480, // Counts per revolution
-    // TODO tune encoder resolution and pid
     private val pidConstants: Array<Double> = arrayOf(0.0001, 0.0, 0.0)
 ) : HardwareComponent {
     var pid = PIDController(pidConstants[0], pidConstants[1], pidConstants[2])
@@ -68,7 +67,7 @@ class CRServoPair(
     override fun update(dt: Double) {
         val error = targetTicks - encoderPosition
         val correction = pid.update(error, dt)
-        setPower(-correction)
+        setPower(correction)
     }
 
     fun setPower(power: Double) {

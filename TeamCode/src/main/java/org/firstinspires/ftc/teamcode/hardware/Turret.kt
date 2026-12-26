@@ -35,7 +35,7 @@ class Turret(
             servo1Name,
             servo2Name,
             encoderName,
-            reverseServo = true,
+            reverseServo = false,
             reverseEncoder = true,
             pidConstants = arrayOf(T.kP, T.kI, T.kD)
         ).apply { init() }

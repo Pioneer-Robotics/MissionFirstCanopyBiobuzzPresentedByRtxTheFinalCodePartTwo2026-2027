@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import kotlin.math.abs
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit
 import org.firstinspires.ftc.teamcode.Constants
-import org.firstinspires.ftc.teamcode.biobuzz.Points
 import org.firstinspires.ftc.teamcode.helpers.PIDController
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.ShotSolver
@@ -142,6 +141,7 @@ class DualFlywheel(
     }
 
     private fun velRegression(r: Double, theta: Double): Double {
-        return 6.63064 * r + 1727.45158
+        //return 6.63064 * r + 1727.45158
+        return 7.6029 * r + 1032.52533 // 72.5 degree hood
     }
 }
