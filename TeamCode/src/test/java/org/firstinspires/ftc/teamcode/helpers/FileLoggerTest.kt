@@ -5,6 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.File
+import java.util.concurrent.BlockingQueue
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
@@ -59,6 +61,99 @@ class FileLoggerTest {
         assertTrue("expected the burst to overflow the queue", dropped > 0)
         assertEquals(n, written.size + dropped)
         assertEquals(written.sorted(), written)
+    }
+
+    @Test
+    fun dropWarningsSitExactlyAtTheGap() {
+        val n = 60_000
+        repeat(n) { FileLogger.info("t", "$it") }
+        flushAndEmitDropCount()
+
+        var expected = 0
+        var warnings = 0
+        for (line in readLines()) {
+            val missed = dropWarning.find(line)
+            if (missed != null) {
+                expected += missed.groupValues[1].toInt()
+                warnings++
+            } else if ("[t] " in line) {
+                assertEquals(expected++, line.substringAfterLast("] ").toInt())
+            }
+        }
+        assertEquals(n, expected)
+        assertTrue("expected the burst to overflow the queue", warnings > 0)
+    }
+
+    @Test
+    fun failedWritesAreCountedAsDropped() {
+        val blocker = File(logDir, "log.txt")
+        assertTrue(blocker.mkdir())
+        try {
+            repeat(10) { FileLogger.info("t", "$it") }
+            FileLogger.flush()
+        } finally {
+            assertTrue(blocker.delete())
+        }
+        flushAndEmitDropCount()
+
+        assertEquals(10, droppedCount(readLines()))
+    }
+
+    @Test
+    fun flushReturnsBeforeTheSdkStopLimitWhenTheWriterIsStuck() {
+        val release = CountDownLatch(1)
+        writerQueue().put(Runnable { release.await() })
+        try {
+            FileLogger.info("t", "late")
+            val start = System.nanoTime()
+            FileLogger.flush()
+            val waitedMs = (System.nanoTime() - start) / 1_000_000
+            assertTrue("flush blocked for $waitedMs ms", waitedMs < 900)
+        } finally {
+            release.countDown()
+        }
+        FileLogger.flush()
+        assertEquals(listOf("late"), messages(readLines(), "t"))
+    }
+
+    @Test(timeout = 10_000)
+    fun logNeverStallsTheCallerWhenTheWriterIsStuck() {
+        val n = 20_000
+        val release = CountDownLatch(1)
+        writerQueue().put(Runnable { release.await() })
+        var worstNs = 0L
+        try {
+            repeat(n) {
+                val start = System.nanoTime()
+                FileLogger.info("t", "$it")
+                worstNs = maxOf(worstNs, System.nanoTime() - start)
+            }
+        } finally {
+            release.countDown()
+        }
+        println("worst log() call with a stuck writer: %.3f ms".format(worstNs / 1e6))
+        assertTrue("log() blocked for ${worstNs / 1_000_000} ms", worstNs < 50_000_000)
+
+        flushAndEmitDropCount()
+        val lines = readLines()
+        assertEquals(n, messages(lines, "t").size + droppedCount(lines))
+    }
+
+    @Test
+    fun linesReachTheFileWithoutAnExplicitFlush() {
+        val expected = (0 until 5).map { "$it" }
+        expected.forEach { FileLogger.info("t", it) }
+
+        val deadline = System.nanoTime() + 2_000_000_000
+        while (messages(readLines(), "t") != expected && System.nanoTime() < deadline) Thread.sleep(5)
+        assertEquals(expected, messages(readLines(), "t"))
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun writerQueue(): BlockingQueue<Runnable> {
+        val field = FileLogger::class.java.getDeclaredField("queue")
+        field.isAccessible = true
+        return field.get(FileLogger) as BlockingQueue<Runnable>
     }
 
     @Test
