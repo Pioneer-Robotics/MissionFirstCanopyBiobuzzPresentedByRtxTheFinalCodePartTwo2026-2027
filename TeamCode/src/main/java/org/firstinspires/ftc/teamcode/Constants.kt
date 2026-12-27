@@ -3,13 +3,14 @@ package org.firstinspires.ftc.teamcode
 import com.acmerobotics.dashboard.config.Config
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver
 import com.qualcomm.robotcore.hardware.DcMotorSimple
+import kotlin.math.PI
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
-import org.firstinspires.ftc.teamcode.general.AllianceColor
+import org.firstinspires.ftc.teamcode.biobuzz.Points
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.opmodes.BaseOpMode.Verbose
-import kotlin.math.PI
 
+@Config
 object Constants {
     object HardwareNames {
         // Drive motors
@@ -24,6 +25,8 @@ object Constants {
         const val INTAKE = "intake"
         const val TRANSFER = "transfer"
 
+        const val TURRET_ENCODER = "turretEncoder"
+
         // Odometry
         const val ODO_LEFT = "odoLeft"
         const val ODO_RIGHT = "odoRight"
@@ -33,10 +36,17 @@ object Constants {
         const val PINPOINT = "pinpoint"
 
         // Servos
+        const val RELEASE_SERVO = "releaseServo"
+        const val TURRET_SERVO_1 = "turretServo1"
+        const val TURRET_SERVO_2 = "turretServo2"
+        const val FLOWER_SERVO_1 = "flowerServo1"
+        const val FLOWER_SERVO_2 = "flowerServo2"
 
         // Other
         const val WEBCAM = "Webcam 1"
         const val LED_DRIVER = "prism"
+        const val BREAK_BEAM_1 = "breakBeam1"
+        const val BREAK_BEAM_2 = "breakBeam2"
     }
 
     // -------- Odometry (3-wheel) --------
@@ -78,19 +88,20 @@ object Constants {
                 HardwareNames.DRIVE_LEFT_FRONT to DcMotorSimple.Direction.REVERSE,
                 HardwareNames.DRIVE_LEFT_BACK to DcMotorSimple.Direction.REVERSE,
                 HardwareNames.DRIVE_RIGHT_FRONT to DcMotorSimple.Direction.FORWARD,
-                HardwareNames.DRIVE_RIGHT_BACK to DcMotorSimple.Direction.FORWARD,
+                HardwareNames.DRIVE_RIGHT_BACK to DcMotorSimple.Direction.FORWARD
             )
     }
 
     // -------- Pinpoint (odometry pods) --------
     object Pinpoint {
-        // offsets from tracking point (mm): +forward, +left
-        const val Y_POD_OFFSET_MM = -156.7
-        const val X_POD_OFFSET_MM = 67.0
+        // offsets from tracking point (in): +forward, +left
+        const val Y_POD_OFFSET_IN = -7.886326707254245
+        const val X_POD_OFFSET_IN = -4.222902312992126
 
         // encoder configuration. Y should increase left, X should increase forward
         @JvmField
-        val Y_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.REVERSED
+        val Y_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD
+
         @JvmField
         val X_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD
 
@@ -98,185 +109,76 @@ object Constants {
         val ENCODER_RESOLUTION = GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD
     }
 
-    // -------- Follower (path following) --------
-    @Config
-    object Follower {
-        /** The threshold in cm to consider the target reached. */
-        const val POSITION_THRESHOLD = 4.0
-
-        /** The threshold in radians to consider the target heading reached. */
-        const val ROTATION_THRESHOLD = 0.1
-
-        /** The maximum drive velocity in cm per second. */
-        const val MAX_DRIVE_VELOCITY = 150.0
-
-        /** The maximum drive acceleration in cm per second squared. */
-        const val MAX_DRIVE_ACCELERATION = 120.0
-
-        /** The maximum centripetal acceleration that the robot can handle in cm/s^2. */
-        const val MAX_CENTRIPETAL_ACCELERATION = (70.0 * 70.0) / 25.0
-
-        /** The maximum angular velocity in rad per second. */
-        const val MAX_ANGULAR_VELOCITY = 1.0
-
-        /** The maximum angular acceleration in rad per second squared. */
-        const val MAX_ANGULAR_ACCELERATION = 10.0
-
-        // --- Standard Follower PID Tuned to Stay on the Path ---
-        // X-axis PID coefficients for the trajectory follower
-        @JvmField var X_KP = 2.67 // was 7.0
-        @JvmField var X_KI = 0.0
-        @JvmField var X_KD = 0.1
-
-        // Y-axis PID coefficients for the trajectory follower
-        @JvmField var Y_KP = 2.67 // was 7.0
-        @JvmField var Y_KI = 0.0
-        @JvmField var Y_KD = 0.1
-
-        // Theta PID coefficients for heading interpolation
-        @JvmField var THETA_KP = 3.067 // was 5.0
-        @JvmField var THETA_KI = 0.0
-        @JvmField var THETA_KD = 0.0
-
-        // --- Position PID coefficients tuned for final pose correction ---
-        @JvmField var POS_X_KP = 0.0
-        @JvmField var POS_X_KI = 0.0
-        @JvmField var POS_X_KD = 0.0
-
-        @JvmField var POS_Y_KP = 0.0
-        @JvmField var POS_Y_KI = 0.0
-        @JvmField var POS_Y_KD = 0.0
-
-        @JvmField var POS_THETA_KP = 0.0
-        @JvmField var POS_THETA_KI = 0.0
-        @JvmField var POS_THETA_KD = 0.0
-
-    }
-
     object Camera {
         // Camera position constants (cm)
         val XYZ_UNITS = DistanceUnit.CM
-        val XYZ_OFFSET: List<Double> = listOf(17.5, 24.0, 30.5)
+        val XYZ_OFFSET: List<Double> = listOf(0.0, 0.0, 0.0)
+        val XYZ_CAMERA_ROBOT_CENTER_OFFSET: List<Double> = listOf(0.0, 0.0, 0.0)
+        val XYZ_CAMERA_BALL_CENTER: List<Double> = listOf(0.0, 0.0, 0.0)
 
         // Camera orientation constants (degrees)
         val RPY_UNITS = AngleUnit.DEGREES
         val RPY_OFFSET: List<Double> = listOf(0.0, -90.0, 0.0) // Pitch=-90 to face forward
 
-         //Lens Intrinsics
-         const val FX = 915.97454765
-         const val FY = 915.69375972
-         const val CX = 634.56292469
-         const val CY = 370.77742622
+        // Lens Intrinsics
+        const val FX = 915.97454765
+        const val FY = 915.69375972
+        const val CX = 634.56292469
+        const val CY = 370.77742622
 
         // val distortionCoefficients = floatArrayOf(0.0573F, 2.0205F, -0.0331F, 0.0021F, -14.6155F, 0F, 0F, 0F)
     }
 
     @Config
-    object Spindexer {
-        @JvmField var KP = 0.003
-        @JvmField var KI = 0.0
-        @JvmField var KD = 0.0067
-        @JvmField var KS = 0.01
-
-        @JvmField var SHOOT_KP = 0.0055
-        @JvmField var SHOOT_KI = 0.0
-        @JvmField var SHOOT_KD = 0.0
-        @JvmField var SHOOT_KS = 0.03
-
-        @JvmField var OUTTAKE_IS_POSITIVE = true
-
-        @JvmField var MOTOR_TOLERANCE_TICKS = 0 // was 75 // stops moving within tolerance (in outtake for magnets)
-
-        const val DETECTION_TOLERANCE_TICKS = 25
-        const val ALLOWED_REVERSE_TICKS = 125 // How far spindexer can reverse without doing a 360
-        const val TICKS_PER_REV = 537.7
-
-        // Time required to confirm an artifact has been intaken (ms)
-        const val CONFIRM_INTAKE_MS = 100.0
-
-        // Max time the artifact can disappear without resetting confirmation (ms)
-        const val CONFIRM_LOSS_MS = 0.0
-    }
-    @Config
     object Turret {
-        const val TICKS_PER_REV = 537.7 * 3 // 384.5 * 3
-        const val HEIGHT = 30.48
-        const val THETA = 0.93
-        const val ANGLE_TOLERANCE_RADIANS = 0.075
-        const val LAUNCH_TIME = 0.125
-        const val OFFSET = -10.5
+        // Turret PID
+//        val kP = 0.00025
+//        val kI = 0.030
+//        val kD = 0.00001
+        val kP = 0.00025
+        val kI = 0.05
+        val kD = 0.0001
 
-//        @JvmField var KP = 0.0065
-//        @JvmField var KI = 0.00015
-//        @JvmField var KD = 1.1
-//        @JvmField var KS = 0.175
+        const val MIN_ANGLE_DEG = -160.0
+        const val MAX_ANGLE_DEG = 200.0
 
-        @JvmField var KP = 0.0075
-        @JvmField var KI = 0.0
-        @JvmField var KD = 0.0
-        @JvmField var KS = 0.0
+        const val RELEASE_TIME_TORQUE = 420 // Time for release servo to open if it is a torque servo
+        const val RELEASE_TIME_SPEED = 150 // If it is a speed servo
 
-        @JvmField var KP_ODO = 0.0
-        @JvmField var KI_ODO = 0.0
-        @JvmField var KD_ODO = 0.0
+        val XYZ_OFFSET: List<Double> = listOf(17.5, 24.0, 30.5)
     }
 
     object ServoPositions {
-//        const val LAUNCHER_REST = 0.235
-//        Was 0.3
-//        const val LAUNCHER_TRIGGERED = 0.75
+        const val RELEASE_OPEN = 0.0
+        const val RELEASE_CLOSE = 1.0
 
-        // PTO L values (0.50, 0.75)
-        const val LAUNCHER_REST = 0.52
-        //Was 0.3
-        const val LAUNCHER_TRIGGERED = 0.26
-
-        const val L_PTO_DROP = 0.65
-
-        const val R_PTO_DROP = 0.3
-
-        const val L_PTO_UP = 0.4
-
-        const val R_PTO_UP = 0.43
-    }
-
-    object TransferData {
-        fun reset() {
-            allianceColor = AllianceColor.NEUTRAL
-            pose = Pose()
-            turretMotorTicks = 0
-            spindexerMotorTicks = 0
-        }
-
-        var allianceColor = AllianceColor.NEUTRAL
-        var pose = Pose()
-        var turretMotorTicks = 0
-        var spindexerMotorTicks = 0
+        const val FLOWER_DOWN_1 = 0.6643
+        const val FLOWER_UP_1 = 0.2984
+        const val FLOWER_UP_2 = 0.315
+        const val FLOWER_DOWN_2 = 0.6875
     }
 
     @Config
-    object Flywheel {
-//        @JvmField var KP = 0.0001
-//        @JvmField var KI = 0.0
-//        @JvmField var KD = 0.001
-//        @JvmField var KF = 0.000415
+    object Flywheel
 
-        @JvmField var KP = 0.00225
-        @JvmField var KI = 0.0
-        @JvmField var KD = 0.0001
-        @JvmField var KF = 0.00041
+    object Transfer {
+        const val LOAD_POWER = 1.0
+        const val SHOOT_POWER = 0.75
+        const val REVERSE_POWER = -1.0
 
-        val idleVelocity = 300.0
+        const val BREAK_BEAM_TIME_MS = 500.0
+    }
 
-        enum class FlywheelOperatingMode{
-            ALWAYS_IDLE,
-            FULL_OFF,
-//            TIMED_IDLE
-        }
-
+    object Intake {
+        const val INTAKE_POWER = 1.0
+        const val REVERSE_POWER = -1.0
     }
 
     object Misc {
         val VERBOSE_LEVEL = Verbose.DEBUG
+        val RESET_POSE_BL = Points.BOTTOM_LEFT_REACHABLE
+        val RESET_POSE_BR = Points.BOTTOM_RIGHT_REACHABLE
+        val RESET_POSE_TL = Points.TOP_LEFT_REACHABLE
+        val RESET_POSE_TR = Points.TOP_RIGHT_REACHABLE
     }
 }

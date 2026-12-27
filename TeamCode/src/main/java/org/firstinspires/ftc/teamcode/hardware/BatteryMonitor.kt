@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor
  * Provides battery voltage information for power management and telemetry.
  */
 class BatteryMonitor(
-    private val hardwareMap: HardwareMap,
+    private val hardwareMap: HardwareMap
 ) : HardwareComponent {
     private lateinit var voltageSensors: List<VoltageSensor>
 

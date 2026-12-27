@@ -8,7 +8,7 @@ package org.firstinspires.ftc.teamcode.helpers
  * every cycle using the desired button as the input to toggle()
  */
 class Toggle(
-    startState: Boolean,
+    startState: Boolean
 ) {
     var justChanged: Boolean = false
         private set // Prevents outside classes from changing value

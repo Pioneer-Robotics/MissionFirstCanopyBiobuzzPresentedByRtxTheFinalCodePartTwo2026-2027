@@ -11,7 +11,7 @@ import org.firstinspires.ftc.vision.opencv.PredominantColorProcessor.Swatch
  * to one of the Swatches specified by the user as a "best guess" at the general shade of the color.
  */
 class PredominantColor(
-    vararg swatches: Swatch,
+    vararg swatches: Swatch
 ) : Processor {
     override val processor: PredominantColorProcessor =
         PredominantColorProcessor

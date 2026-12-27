@@ -8,20 +8,15 @@ import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.Bot
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
-import org.firstinspires.ftc.teamcode.general.AllianceColor
-import org.firstinspires.ftc.teamcode.hardware.MecanumBase
 import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.Pose
-import org.firstinspires.ftc.teamcode.helpers.Toggle
-import org.firstinspires.ftc.teamcode.helpers.next
-import org.firstinspires.ftc.teamcode.localization.localizers.Pinpoint
-import org.firstinspires.ftc.teamcode.prism.Color
+import org.firstinspires.ftc.teamcode.helpers.TransferData
 
 /**
  * Shared OpMode base that wires bot lifecycle, bulk reads, follower updates, and telemetry.
  *
  * Subclasses should assign [bot] in [onInit], then implement [onStart], [onLoop], and [onStop]
- * for behavior. The framework handles [bot.initAll], [bot.updateAll], optional follower updates,
+ * for behavior. The framework handles bot.initAll(), bot.updateAll(),
  * dashboard packet sending, and stop-time cleanup automatically.
  */
 abstract class BaseOpMode(val botType: BotType) : OpMode() {
@@ -41,6 +36,9 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
     val elapsedTime: Double
         get() = runTimer.seconds()
 
+    var prevTime = 0.0
+    var dt = 0.0
+
     val allHubs: List<LynxModule> by lazy {
         hardwareMap.getAll(LynxModule::class.java)
     }
@@ -55,8 +53,8 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
         updateTelemetry()
 
         // Transfer data
-        bot.allianceColor = Constants.TransferData.allianceColor
-//        bot.pinpoint?.reset(Constants.TransferData.pose)
+        bot.allianceColor = TransferData.allianceColor
+        bot.pinpoint?.reset(TransferData.pose)
     }
 
     final override fun init_loop() {
@@ -72,25 +70,26 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
         for (hub in allHubs) {
             hub.clearBulkCache()
         }
+
         // Update bot systems
-        bot.updateAll()
+        bot.updateAll(dt)
 
         // Call user-defined loop logic
         onLoop()
 
-        // Update path follower
-        if (bot.usePioneerFollower && bot.has<Pinpoint>() && bot.has<MecanumBase>()) {
-            bot.follower.update()
-        }
-
         // Automatically handle telemetry updates
         updateTelemetry()
+
+        val cur = runTimer.milliseconds()
+        dt = cur - prevTime
+        prevTime = cur
     }
 
     final override fun stop() {
         // Transfer data
-        Constants.TransferData.allianceColor = bot.allianceColor
-        Constants.TransferData.pose = bot.pinpoint?.pose ?: Pose()
+        TransferData.turretAngle = bot.turret?.getAngle() ?: 0.0
+        TransferData.allianceColor = bot.allianceColor
+        TransferData.pose = bot.pinpoint?.pose ?: Pose()
 
         bot.led?.clear()
         bot.mecanumBase?.stop() // Ensure motors are stopped
@@ -104,7 +103,7 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
         FATAL
     }
 
-    fun addTelemetryData(caption: String, value: Any ?= null, verbose: Verbose) {
+    fun addTelemetryData(caption: String, value: Any? = null, verbose: Verbose) {
         if (verbose.ordinal >= Constants.Misc.VERBOSE_LEVEL.ordinal) {
             telemetry.addData(caption, value)
         }

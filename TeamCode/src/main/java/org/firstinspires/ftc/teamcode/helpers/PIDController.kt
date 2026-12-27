@@ -14,7 +14,7 @@ class PIDController(
     val kp: Double,
     val ki: Double = 0.0,
     val kd: Double = 0.0,
-    val kf: Double = 0.0,
+    val kf: Double = 0.0
 ) {
     init {
         require(kp >= 0.0) { "kp must be non-negative" }
@@ -45,7 +45,7 @@ class PIDController(
      */
     fun update(
         error: Double,
-        dt: Double,
+        dt: Double
     ): Double {
         if (dt <= 0) return 0.0
 
@@ -81,7 +81,7 @@ class PIDController(
         target: Double,
         current: Double,
         dt: Double,
-        normalizeRadians: Boolean = false,
+        normalizeRadians: Boolean = false
     ): Double {
         val error =
             if (normalizeRadians) {
@@ -99,7 +99,7 @@ class PIDController(
     fun update(
         target: Double,
         current: Double,
-        normalizeRadians: Boolean = false,
+        normalizeRadians: Boolean = false
     ): Double {
         val currentTime = System.nanoTime()
         val dt = (currentTime - lastTime) / 1e9
@@ -122,7 +122,7 @@ class PIDController(
      */
     fun setOutputLimits(
         min: Double,
-        max: Double,
+        max: Double
     ) {
         require(min <= max) { "Minimum must be <= maximum" }
         outputMin = min
@@ -135,10 +135,9 @@ class PIDController(
     val integralTerm: Double
         get() = integral
 
-    override fun toString(): String =
-        if (hasFeedforward) {
-            "PIDF(kp=$kp, ki=$ki, kd=$kd, kf=$kf)"
-        } else {
-            "PID(kp=$kp, ki=$ki, kd=$kd)"
-        }
+    override fun toString(): String = if (hasFeedforward) {
+        "PIDF(kp=$kp, ki=$ki, kd=$kd, kf=$kf)"
+    } else {
+        "PID(kp=$kp, ki=$ki, kd=$kd)"
+    }
 }

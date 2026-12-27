@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.prism.PrismAnimations
  */
 class LED(
     private val hardwareMap: HardwareMap,
-    private val driverName: String = Constants.HardwareNames.LED_DRIVER,
+    private val driverName: String = Constants.HardwareNames.LED_DRIVER
 ) : HardwareComponent {
     private data class SolidState(
         val color: Color,
@@ -73,7 +73,7 @@ class LED(
     fun setAnimation(animation: PrismAnimations.AnimationBase) {
         driver.insertAndUpdateAnimation(
             GoBildaPrismDriver.LayerHeight.LAYER_0,
-            animation,
+            animation
         )
     }
 

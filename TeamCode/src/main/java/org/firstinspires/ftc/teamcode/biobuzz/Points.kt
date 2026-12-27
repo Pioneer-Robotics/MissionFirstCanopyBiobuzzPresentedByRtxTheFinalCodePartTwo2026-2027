@@ -1,39 +1,37 @@
 package org.firstinspires.ftc.teamcode.biobuzz
 
-import org.firstinspires.ftc.teamcode.general.AllianceColor
 import org.firstinspires.ftc.teamcode.helpers.Pose
 
 /*
-                            GOAL SIDE
+                            Other Alliance
                 |-------------------------------|
                 |               +Y              |
                 |               ^               |
                 |               |               |
                 |               |               |
-BLUE ALLIANCE   |               0----> +X       |    RED ALLIANCE
+                |                ----> +X       |
                 |                               |
                 |                               |
                 |                               |
                 |                               |
                 |-------------------------------|
 
-                            AUDIENCE SIDE
+                          Our Alliance
 
-    THETA = 0 FACING FORWARD
+    THETA = 0 FACING RIGHT, BOTTOM LEFT IS (0,0)
 */
 
-// All points are defined from the RED ALLIANCE perspective
-class Points(
-    val color: AllianceColor,
-) {
-    // Function to transform a point based on alliance color
-    fun Pose.T(c: AllianceColor): Pose =
-        when (c) {
-            AllianceColor.RED -> this
-            AllianceColor.BLUE -> Pose(-this.x, this.y, theta=-this.theta)
-            AllianceColor.NEUTRAL -> this
-        }
+// This game is symmetrical, the points are from the current alliance's perspective
+// All points are in inches
+object Points {
 
     // Key positions on the field
-    val ORIGIN = Pose(0.0, 0.0, 0.0)
+    val ORIGIN = Pose(0.0, 0.0)
+    val LEFT_HIVE = Pose(56.25, 57.5)
+    val RIGHT_HIVE = Pose(87.75, 57.5)
+
+    val BOTTOM_LEFT_REACHABLE = Pose(8.5, 9.0)
+    val BOTTOM_RIGHT_REACHABLE = Pose(135.5, 9.0)
+    val TOP_RIGHT_REACHABLE = Pose(135.5, 135.0)
+    val TOP_LEFT_REACHABLE = Pose(8.5, 135.0)
 }

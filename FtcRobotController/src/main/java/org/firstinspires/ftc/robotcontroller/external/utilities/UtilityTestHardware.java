@@ -27,11 +27,13 @@ package org.firstinspires.ftc.robotcontroller.external.utilities;
 */
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.AnalogSensor;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareDevice;
@@ -53,7 +55,7 @@ import java.util.Set;
  * WARNING: This only allows activations of a single actuator at a time so if you have two tied
  * together, you need to make sure that can't cause damage to your robot.
  */
-@Utility(name = "Test Hardware", description = "Test hardware devices in your robot configuration")
+@TeleOp(name = "Test Hardware")
 @SuppressWarnings("unused")
 public class UtilityTestHardware extends OpMode {
     protected static class Device {
@@ -105,8 +107,8 @@ public class UtilityTestHardware extends OpMode {
             HardwareDevice hardwareDevice = deviceList.get(numDevice).hardwareDevice;
             telemetry.addData("Device Type", hardwareDevice.getDeviceName());
             telemetry.addData("Connection Info", hardwareDevice.getConnectionInfo());
-            if (hardwareDevice instanceof DcMotor) {
-                testMotor((DcMotor) hardwareDevice);
+            if (hardwareDevice instanceof DcMotorEx) {
+                testMotor((DcMotorEx) hardwareDevice);
             } else if (hardwareDevice instanceof CRServo) {
                 testCRServo((CRServo) hardwareDevice);
             } else if (hardwareDevice instanceof Servo) {
@@ -137,11 +139,12 @@ public class UtilityTestHardware extends OpMode {
         }
     }
 
-    void testMotor(DcMotor motor) {
+    void testMotor(DcMotorEx motor) {
         telemetry.addData("Use Left joystick Y", "to set motor power");
         telemetry.addData("Use Right Bumper", "to set motor power to value");
         double power = -gamepad1.left_stick_y;
         telemetry.addData("Encoder", motor.getCurrentPosition());
+        telemetry.addData("Velocity", motor.getVelocity());
         telemetry.addData("Value", power);
         if (gamepad1.right_bumper) {
             telemetry.addData("Motor power set to", power);

@@ -2,11 +2,11 @@ package org.firstinspires.ftc.teamcode.hardware
 
 import android.util.Size
 import com.qualcomm.robotcore.hardware.HardwareMap
+import kotlin.jvm.java
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName
+import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.vision.VisionPortal
 import org.firstinspires.ftc.vision.VisionProcessor
-import org.firstinspires.ftc.teamcode.Constants
-import kotlin.jvm.java
 
 /**
  * Manages the robot webcam and optional [VisionProcessor]s through a [VisionPortal].
@@ -18,7 +18,7 @@ import kotlin.jvm.java
 class Camera(
     private val hardwareMap: HardwareMap,
     private val cameraName: String = Constants.HardwareNames.WEBCAM,
-    val processors: Array<VisionProcessor> = emptyArray(),
+    val processors: Array<VisionProcessor> = emptyArray()
 ) : HardwareComponent {
     private lateinit var portal: VisionPortal
 
@@ -27,7 +27,7 @@ class Camera(
             VisionPortal
                 .Builder()
                 .setCamera(hardwareMap.get(WebcamName::class.java, cameraName))
-                .setCameraResolution(Size(1280, 720))
+                .setCameraResolution(Size(800, 600))
                 .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
                 .enableLiveView(true)
                 .apply {

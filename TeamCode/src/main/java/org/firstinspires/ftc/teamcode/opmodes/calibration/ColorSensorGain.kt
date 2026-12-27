@@ -4,8 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.hardware.RevColorSensor
 
-//@Disabled
-@TeleOp(name = "Color Sensor Gain Calibration")
+@TeleOp(name = "Color Sensor Gain Calibration", group = "Calibration")
 class ColorSensorGain : OpMode() {
     private lateinit var sensor: RevColorSensor
     private var gain: Float = 3.0f
@@ -20,11 +19,11 @@ class ColorSensorGain : OpMode() {
 //                // Purple 165-240
 //                // Green 150-163
 //                sensor.distance > 8.0 -> null
-////                sensor.hue < 175 && sensor.hue > 150 -> Artifact.GREEN
-////                sensor.hue < 240 && sensor.hue > 175 -> Artifact.PURPLE
-////                sensor.distance > 8.0 -> null
-////                sensor.hue < 170 && sensor.hue > 150 -> Artifact.GREEN
-////                sensor.hue < 240 && sensor.hue > 220 -> Artifact.PURPLE
+// //                sensor.hue < 175 && sensor.hue > 150 -> Artifact.GREEN
+// //                sensor.hue < 240 && sensor.hue > 175 -> Artifact.PURPLE
+// //                sensor.distance > 8.0 -> null
+// //                sensor.hue < 170 && sensor.hue > 150 -> Artifact.GREEN
+// //                sensor.hue < 240 && sensor.hue > 220 -> Artifact.PURPLE
 //                else -> null
 //            }
 

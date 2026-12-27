@@ -10,13 +10,13 @@ data class NormalizedRGBA(
     val red: Float,
     val green: Float,
     val blue: Float,
-    val alpha: Float,
+    val alpha: Float
 )
 
 data class NormalizedHSV(
     val hue: Float,
     val saturation: Float,
-    val value: Float,
+    val value: Float
 )
 
 /**
@@ -29,7 +29,7 @@ data class NormalizedHSV(
 class RevColorSensor(
     private val hardwareMap: HardwareMap,
     private val sensorName: String,
-    private val distanceUnit: DistanceUnit = DistanceUnit.CM,
+    private val distanceUnit: DistanceUnit = DistanceUnit.CM
 ) : HardwareComponent {
     lateinit var sensor: NormalizedColorSensor
 
@@ -46,7 +46,7 @@ class RevColorSensor(
                 red = colors.red * 255,
                 green = colors.green * 255,
                 blue = colors.blue * 255,
-                alpha = colors.alpha * 255,
+                alpha = colors.alpha * 255
             )
         }
 
@@ -87,7 +87,7 @@ class RevColorSensor(
             h,
             s,
             v,
-            d,
+            d
         )
     }
 }
