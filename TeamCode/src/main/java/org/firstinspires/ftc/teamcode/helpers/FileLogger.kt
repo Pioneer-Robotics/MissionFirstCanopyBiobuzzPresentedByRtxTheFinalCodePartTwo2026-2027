@@ -11,10 +11,11 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
-/** Rotating log in /sdcard/logs written by a daemon thread. log() never blocks: on a full queue the line is dropped and counted in a later WARN entry. */
+/** Rotating log in /sdcard/logs written by a daemon thread. log() never blocks: on a full queue the line is dropped and counted in a WARN entry written at the gap. */
 object FileLogger {
     private const val MAX_FILE_SIZE = 5L * 1024 * 1024
     private const val NUM_FILES = 3
+    private const val MAX_WAIT_MS = 500L
 
     enum class LogLevel { DEBUG, INFO, WARN, ERROR }
 
@@ -28,15 +29,16 @@ object FileLogger {
     private val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss:SSS", Locale.US)
     private var out: BufferedWriter? = null
     private var size = 0L
+    private var unflushed = 0
 
     init {
         thread(isDaemon = true, name = "FileLogger") {
             while (true) {
                 try {
                     queue.take().run()
-                    if (queue.isEmpty()) out?.flush()
+                    if (queue.isEmpty()) settle()
                 } catch (e: Exception) {
-                    close()
+                    discardWriter()
                 }
             }
         }
@@ -44,7 +46,12 @@ object FileLogger {
 
     fun log(level: LogLevel, tag: String, message: String) {
         val time = System.currentTimeMillis()
-        if (!queue.offer { write(time, level, tag, message) }) dropped.incrementAndGet()
+        val missed = dropped.getAndSet(0)
+        val accepted =
+            queue.offer {
+                append(dropWarning(time, missed) + format(time, level, tag, message), missed + 1)
+            }
+        if (!accepted) dropped.addAndGet(missed + 1)
     }
 
     fun debug(tag: String, message: String) = log(LogLevel.DEBUG, tag, message)
@@ -53,40 +60,46 @@ object FileLogger {
 
     fun warn(tag: String, message: String) = log(LogLevel.WARN, tag, message)
 
-    fun error(tag: String, message: String) = log(LogLevel.ERROR, tag, message)
-
-    /** Blocks the caller (≤ ~2s) until lines logged before this call reach the OS; no fsync. */
-    fun flush() = onWriter { out?.flush() }
+ 
+    /** Blocks the caller (≤ 500 ms) until lines logged before this call reach the OS; no fsync. On timeout the writer still finishes them. */
+    fun flush() = onWriter { settle() }
 
     fun clearLogs() =
         onWriter {
-            close()
+            runCatching { close() }
+            unflushed = 0
             repeat(NUM_FILES) { file(it).delete() }
         }
 
     private fun onWriter(action: () -> Unit) {
         val done = CountDownLatch(1)
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(MAX_WAIT_MS)
         try {
-            if (queue.offer({ try { action() } finally { done.countDown() } }, 1, TimeUnit.SECONDS)) {
-                done.await(1, TimeUnit.SECONDS)
+            if (queue.offer({ try { action() } finally { done.countDown() } }, MAX_WAIT_MS, TimeUnit.MILLISECONDS)) {
+                done.await(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)
             }
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
         }
     }
 
-    private fun write(time: Long, level: LogLevel, tag: String, message: String) {
+    private fun settle() {
         val missed = dropped.getAndSet(0)
-        if (missed > 0) append(format(time, LogLevel.WARN, "FileLogger", "dropped $missed lines"))
-        append(format(time, level, tag, message))
+        if (missed > 0) append(dropWarning(System.currentTimeMillis(), missed), missed)
+        out?.flush()
+        unflushed = 0
     }
+
+    private fun dropWarning(time: Long, missed: Int) =
+        if (missed > 0) format(time, LogLevel.WARN, "FileLogger", "dropped $missed lines") else ""
 
     private fun format(time: Long, level: LogLevel, tag: String, message: String) =
         "[${formatter.format(time)}] [$tag] [$level] $message\n"
 
-    private fun append(line: String) {
-        (out ?: openWriter()).write(line)
-        size += line.length
+    private fun append(text: String, lineCount: Int) {
+        unflushed += lineCount
+        (out ?: openWriter()).write(text)
+        size += text.length
         if (size > MAX_FILE_SIZE) rotate()
     }
 
@@ -107,8 +120,19 @@ object FileLogger {
 
     private fun file(index: Int) = File(dir, if (index == 0) "log.txt" else "log.$index.txt")
 
+    /** Counts every unflushed line as dropped, including any that partially reached the file. */
+    private fun discardWriter() {
+        dropped.addAndGet(unflushed)
+        unflushed = 0
+        runCatching { close() }
+    }
+
     private fun close() {
-        runCatching { out?.close() }
-        out = null
+        try {
+            out?.close()
+        } finally {
+            out = null
+        }
+        unflushed = 0
     }
 }
