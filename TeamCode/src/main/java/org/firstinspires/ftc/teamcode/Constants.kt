@@ -135,9 +135,15 @@ object Constants {
 //        val kP = 0.00025
 //        val kI = 0.030
 //        val kD = 0.00001
-        val kP = 0.00025
-        val kI = 0.05
-        val kD = 0.0001
+        @JvmField
+        val kP = 0.00017
+        @JvmField
+        val kI = 0.0
+        @JvmField
+        val kD = 0.0
+        @JvmField
+        val kF = 0.0
+        val kIntScale = 0.005
 
         const val MIN_ANGLE_DEG = -160.0
         const val MAX_ANGLE_DEG = 200.0

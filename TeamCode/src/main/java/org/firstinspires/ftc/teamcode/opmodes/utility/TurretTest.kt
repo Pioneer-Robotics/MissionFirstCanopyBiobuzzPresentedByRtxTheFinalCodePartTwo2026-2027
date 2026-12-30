@@ -4,6 +4,9 @@ import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
+import com.qualcomm.robotcore.hardware.DcMotorEx
+import com.qualcomm.robotcore.hardware.DcMotorSimple
+import org.firstinspires.ftc.teamcode.Constants
 import kotlin.math.abs
 import org.firstinspires.ftc.teamcode.hardware.Turret
 import org.firstinspires.ftc.teamcode.helpers.Chrono
@@ -28,12 +31,17 @@ class TurretTest : OpMode() {
     val chrono = Chrono(false)
 
     private lateinit var turret: Turret
+    private lateinit var dummyMotor: DcMotorEx
 
     var robotPose = Pose(HALF_FIELD, HALF_FIELD, theta = 0.0)
     var goalPose = Pose(HALF_FIELD, HALF_FIELD, theta = 0.0)
 
     override fun init() {
         turret = Turret(hardwareMap).apply { init() }
+
+        dummyMotor = hardwareMap.get(DcMotorEx::class.java, Constants.HardwareNames.INTAKE)
+        dummyMotor.direction = DcMotorSimple.Direction.REVERSE
+
         turret.gotoAngle(0.0)
     }
 

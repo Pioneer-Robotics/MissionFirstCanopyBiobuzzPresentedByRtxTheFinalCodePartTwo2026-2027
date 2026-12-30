@@ -19,13 +19,13 @@ class DualFlywheel(
     private lateinit var motor1: DcMotorEx
     private lateinit var motor2: DcMotorEx
 
-    private val motor1PID = PIDController(0.00175, 0.0, 0.0)
-    private val motor2PID = PIDController(0.00175, 0.0, 0.0)
-    val F = 0.0004
+    private val motor1PID = PIDController(0.007, 0.0, 0.0)
+    private val motor2PID = PIDController(0.005, 0.0, 0.0)
+    val F = 0.00037 // 1/(max_vel)
 
     private var bangBang = true
     private var on = false // For bang bang
-    private var bangBangTolerancePercent = 0.02
+    private var bangBangTolerancePercent = 0.03
 
     private var targetVelocity = 0.0
     private var power = 0.0

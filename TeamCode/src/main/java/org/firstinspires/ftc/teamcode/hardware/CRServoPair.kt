@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.helpers.PIDController
+import kotlin.math.sign
 
 /**
  * Controls two linked servos as a single mechanism position.
@@ -20,10 +21,10 @@ class CRServoPair(
     private val encoderName: String,
     private val reverseServo: Boolean = true,
     private val reverseEncoder: Boolean = true,
-    private val encoderResolution: Int = 20480, // Counts per revolution
-    private val pidConstants: Array<Double> = arrayOf(0.0001, 0.0, 0.0)
+    private val encoderResolution: Int = 16747, // Counts per revolution
+    private val pidConstants: Array<Double> = arrayOf(0.0001, 0.0, 0.0, 0.0, 1.0)
 ) : HardwareComponent {
-    var pid = PIDController(pidConstants[0], pidConstants[1], pidConstants[2])
+    var pid = PIDController(pidConstants[0], pidConstants[1], pidConstants[2], pidConstants[3], pidConstants[4])
 
     private lateinit var servo1: CRServo
     private lateinit var servo2: CRServo
@@ -73,5 +74,9 @@ class CRServoPair(
     fun setPower(power: Double) {
         servo1.power = power
         servo2.power = power
+    }
+
+    fun getPower() : Double {
+        return servo1.power
     }
 }

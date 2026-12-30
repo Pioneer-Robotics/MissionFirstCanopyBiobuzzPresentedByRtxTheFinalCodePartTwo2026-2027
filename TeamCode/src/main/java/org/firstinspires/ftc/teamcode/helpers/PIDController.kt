@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.helpers
 
 import kotlin.math.abs
+import kotlin.math.sign
 
 /**
  * A PID/PIDF controller with integral clamping and output saturation.
@@ -14,7 +15,8 @@ class PIDController(
     val kp: Double,
     val ki: Double = 0.0,
     val kd: Double = 0.0,
-    val kf: Double = 0.0
+    val kf: Double = 0.0,
+    val intInputScale: Double = 1.0
 ) {
     init {
         require(kp >= 0.0) { "kp must be non-negative" }
@@ -50,7 +52,7 @@ class PIDController(
         if (dt <= 0) return 0.0
 
         // Update integral with clamping
-        integral = (integral + error * dt).coerceIn(-integralClamp, integralClamp)
+        integral = (integral + error * dt * intInputScale).coerceIn(-integralClamp, integralClamp)
 
         // Calculate derivative
         val derivative =
@@ -65,7 +67,7 @@ class PIDController(
             }
 
         // Calculate and clamp output
-        val output = (kp * error) + (ki * integral) + (kd * derivative)
+        val output = (kp * error) + (ki * integral) + (kd * derivative) + (kf * sign(error))
         return output.coerceIn(outputMin, outputMax)
     }
 

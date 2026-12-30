@@ -37,7 +37,7 @@ class Turret(
             encoderName,
             reverseServo = false,
             reverseEncoder = true,
-            pidConstants = arrayOf(T.kP, T.kI, T.kD)
+            pidConstants = arrayOf(T.kP, T.kI, T.kD, T.kF, T.kIntScale)
         ).apply { init() }
     }
 
@@ -70,5 +70,9 @@ class Turret(
         val target = ShotSolver.hive(robotPose)
         val effTarget = ShotSolver.effectiveTarget(robotPose, target)
         aimAtPos(robotPose, effTarget)
+    }
+
+    fun getPower() : Double {
+        return servoPair.getPower()
     }
 }

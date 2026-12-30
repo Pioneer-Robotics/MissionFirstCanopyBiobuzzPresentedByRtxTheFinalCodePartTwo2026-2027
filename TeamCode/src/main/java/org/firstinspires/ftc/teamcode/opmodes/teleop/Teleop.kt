@@ -36,7 +36,7 @@ class Teleop : BaseOpMode(BotType.COMP_BOT) {
     var prepShooting = false
 
 //    var cameraAiming = false
-    var manualFlywheelVelocity = 2150.0
+    var manualFlywheelVelocity = 1450.0
     var manualTurretTarget = 0.0
 //    var errorDegrees: Double? = 0.0
 
@@ -213,9 +213,9 @@ class Teleop : BaseOpMode(BotType.COMP_BOT) {
                 bot.flywheel?.shootAtHive(bot.pinpoint?.pose!!)
             } else {
                 if (controls.incManFlywheel) {
-                    manualFlywheelVelocity += 50.0
+                    manualFlywheelVelocity += 25.0
                 } else if (controls.decManFlywheel) {
-                    manualFlywheelVelocity -= 50.0
+                    manualFlywheelVelocity -= 25.0
                 }
                 bot.flywheel?.setVelocity(manualFlywheelVelocity)
             }
