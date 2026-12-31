@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import kotlin.math.abs
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit
 import org.firstinspires.ftc.teamcode.Constants
+import org.firstinspires.ftc.teamcode.hardware.cacheWrappers.CachingDcMotorEx
 import org.firstinspires.ftc.teamcode.helpers.PIDController
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.ShotSolver
@@ -16,8 +17,8 @@ class DualFlywheel(
     private val motor1Name: String = Constants.HardwareNames.FLYWHEEL1,
     private val motor2Name: String = Constants.HardwareNames.FLYWHEEL2
 ) : HardwareComponent {
-    private lateinit var motor1: DcMotorEx
-    private lateinit var motor2: DcMotorEx
+    private lateinit var motor1: CachingDcMotorEx
+    private lateinit var motor2: CachingDcMotorEx
 
     private val motor1PID = PIDController(0.007, 0.0, 0.0)
     private val motor2PID = PIDController(0.005, 0.0, 0.0)
@@ -31,8 +32,8 @@ class DualFlywheel(
     private var power = 0.0
 
     override fun init() {
-        motor1 = hardwareMap.get(DcMotorEx::class.java, motor1Name)
-        motor2 = hardwareMap.get(DcMotorEx::class.java, motor2Name)
+        motor1 = CachingDcMotorEx(hardwareMap.get(DcMotorEx::class.java, motor1Name))
+        motor2 = CachingDcMotorEx(hardwareMap.get(DcMotorEx::class.java, motor2Name))
 
         // Set up motors
         motor1.direction = DcMotorSimple.Direction.REVERSE

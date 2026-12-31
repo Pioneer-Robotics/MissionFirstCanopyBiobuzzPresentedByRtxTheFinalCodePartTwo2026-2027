@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.hardware
 
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.Servo
+import org.firstinspires.ftc.teamcode.hardware.cacheWrappers.CachingServo
 import org.firstinspires.ftc.teamcode.helpers.MathUtils
 
 /**
@@ -18,8 +19,8 @@ class ServoPair(
     private val servo2Range: Pair<Double, Double>,
     private val reversed: Boolean = true
 ) : HardwareComponent {
-    private lateinit var servo1: Servo
-    private lateinit var servo2: Servo
+    private lateinit var servo1: CachingServo
+    private lateinit var servo2: CachingServo
 
     /** Normalized mechanism position, 0.0..1.0. */
     var position: Double
@@ -36,7 +37,7 @@ class ServoPair(
         }
 
     override fun init() {
-        servo1 = hardwareMap.get(Servo::class.java, servo1Name)
-        servo2 = hardwareMap.get(Servo::class.java, servo2Name)
+        servo1 = CachingServo(hardwareMap.get(Servo::class.java, servo1Name))
+        servo2 = CachingServo(hardwareMap.get(Servo::class.java, servo2Name))
     }
 }

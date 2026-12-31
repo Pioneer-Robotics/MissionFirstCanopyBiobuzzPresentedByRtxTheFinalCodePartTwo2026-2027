@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 import kotlin.math.abs
 import org.firstinspires.ftc.teamcode.Constants
+import org.firstinspires.ftc.teamcode.hardware.cacheWrappers.CachingDcMotorEx
 import org.firstinspires.ftc.teamcode.helpers.Pose
 
 /**
@@ -18,12 +19,12 @@ class MecanumBase(
     private val hardwareMap: HardwareMap,
     private val motorConfig: Map<String, DcMotorSimple.Direction> = Constants.Drive.MOTOR_CONFIG
 ) : HardwareComponent {
-    private lateinit var motors: Map<String, DcMotorEx>
+    private lateinit var motors: Map<String, CachingDcMotorEx>
 
     override fun init() {
         motors =
             motorConfig.mapValues { (name, direction) ->
-                hardwareMap.get(DcMotorEx::class.java, name).apply {
+                CachingDcMotorEx(hardwareMap.get(DcMotorEx::class.java, name)).apply {
                     configureMotor(direction)
                 }
             }

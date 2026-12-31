@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.Constants
+import org.firstinspires.ftc.teamcode.hardware.cacheWrappers.CachingCRServo
 import org.firstinspires.ftc.teamcode.helpers.PIDController
 import kotlin.math.sign
 
@@ -27,8 +28,8 @@ class CRServoPair(
 ) : HardwareComponent {
     var pid = PIDController(pidConstants[0], pidConstants[1], pidConstants[2], pidConstants[3], pidConstants[4])
 
-    private lateinit var servo1: CRServo
-    private lateinit var servo2: CRServo
+    private lateinit var servo1: CachingCRServo
+    private lateinit var servo2: CachingCRServo
     private lateinit var encoder: DcMotorEx
     private var targetTicks = 0
 
@@ -42,8 +43,8 @@ class CRServoPair(
         get() = (encoderPosition / encoderResolution.toDouble()).mod(1.0) * 360
 
     override fun init() {
-        servo1 = hardwareMap.get(CRServo::class.java, servo1Name)
-        servo2 = hardwareMap.get(CRServo::class.java, servo2Name)
+        servo1 = CachingCRServo(hardwareMap.get(CRServo::class.java, servo1Name))
+        servo2 = CachingCRServo(hardwareMap.get(CRServo::class.java, servo2Name))
         encoder = hardwareMap.get(DcMotorEx::class.java, encoderName)
 
         encoder.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
