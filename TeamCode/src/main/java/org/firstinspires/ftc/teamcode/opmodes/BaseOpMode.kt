@@ -36,6 +36,14 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
     val elapsedTime: Double
         get() = runTimer.seconds()
 
+    val testTimer = ElapsedTime()
+    var startTime = 0.0
+    var hubReadTime = 0.0
+    var botUpdateTime = 0.0
+    var userLogicTime = 0.0
+    var telemetryTime = 0.0
+    var totalTime = 0.0
+
     var prevTime = 0.0
     var dt = 0.0
 
@@ -67,22 +75,32 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
     }
 
     final override fun loop() {
+        startTime = testTimer.milliseconds()
         for (hub in allHubs) {
             hub.clearBulkCache()
         }
-
+        hubReadTime = testTimer.milliseconds()
         // Update bot systems
         bot.updateAll(dt)
-
+        botUpdateTime = testTimer.milliseconds()
         // Call user-defined loop logic
         onLoop()
-
+        userLogicTime = testTimer.milliseconds()
         // Automatically handle telemetry updates
         updateTelemetry()
+        telemetryTime = testTimer.milliseconds()
 
         val cur = runTimer.milliseconds()
         dt = cur - prevTime
         prevTime = cur
+        totalTime = testTimer.milliseconds()
+        val packet = TelemetryPacket()
+        packet.put("Total Loop Time (ms)", totalTime - startTime)
+        packet.put("Hub Read Time (ms)", hubReadTime - startTime)
+        packet.put("Bot Update Time (ms)", botUpdateTime - hubReadTime)
+        packet.put("User Logic Time (ms)", userLogicTime - botUpdateTime)
+        packet.put("Telemetry Time (ms)", telemetryTime - userLogicTime)
+        dashboard.sendTelemetryPacket(packet)
     }
 
     final override fun stop() {
@@ -111,8 +129,8 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
 
     private fun updateTelemetry() {
         telemetry.update()
-        dashboard.sendTelemetryPacket(telemetryPacket)
-        telemetryPacket = TelemetryPacket() // Reset packet for next loop
+//        dashboard.sendTelemetryPacket(telemetryPacket)
+//        telemetryPacket = TelemetryPacket() // Reset packet for next loop
     }
 
     // These functions are meant to be overridden in subclasses

@@ -75,4 +75,13 @@ class Turret(
     fun getPower() : Double {
         return servoPair.getPower()
     }
+    fun setPower(power: Double) {
+        servoPair.setPower(power)
+    }
+    fun getVelocity() : Double {
+        return servoPair.getVelocity()
+    }
+    fun getRPM() : Double {
+        return 60.0 * getVelocity() / T.TICKS_PER_REV
+    }
 }

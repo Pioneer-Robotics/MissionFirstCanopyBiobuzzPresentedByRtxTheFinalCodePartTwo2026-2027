@@ -136,9 +136,9 @@ object Constants {
 //        val kI = 0.030
 //        val kD = 0.00001
         @JvmField
-        val kP = 0.00017
+        val kP = 0.00016
         @JvmField
-        val kI = 0.0
+        val kI = 0.07
         @JvmField
         val kD = 0.0
         @JvmField
@@ -152,6 +152,8 @@ object Constants {
         const val RELEASE_TIME_SPEED = 150 // If it is a speed servo
 
         val XYZ_OFFSET: List<Double> = listOf(17.5, 24.0, 30.5)
+
+        const val TICKS_PER_REV = 16747
     }
 
     object ServoPositions {

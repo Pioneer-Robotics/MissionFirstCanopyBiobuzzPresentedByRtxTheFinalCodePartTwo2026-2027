@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
+import org.firstinspires.ftc.teamcode.Constants
 import org.firstinspires.ftc.teamcode.helpers.PIDController
 import kotlin.math.sign
 
@@ -21,7 +22,7 @@ class CRServoPair(
     private val encoderName: String,
     private val reverseServo: Boolean = true,
     private val reverseEncoder: Boolean = true,
-    private val encoderResolution: Int = 16747, // Counts per revolution
+    private val encoderResolution: Int = Constants.Turret.TICKS_PER_REV, // Counts per revolution
     private val pidConstants: Array<Double> = arrayOf(0.0001, 0.0, 0.0, 0.0, 1.0)
 ) : HardwareComponent {
     var pid = PIDController(pidConstants[0], pidConstants[1], pidConstants[2], pidConstants[3], pidConstants[4])
@@ -78,5 +79,9 @@ class CRServoPair(
 
     fun getPower() : Double {
         return servo1.power
+    }
+
+    fun getVelocity() : Double {
+        return encoder.velocity
     }
 }
