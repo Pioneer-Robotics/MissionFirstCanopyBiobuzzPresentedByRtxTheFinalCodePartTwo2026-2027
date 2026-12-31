@@ -110,8 +110,7 @@ class Teleop : BaseOpMode(BotType.COMP_BOT) {
                 vy = if (abs(direction.y) > 0.05) direction.y else 0.0,
                 omega = if (abs(controls.turn.toDouble()) > 0.05) controls.turn.toDouble() else 0.0
             ),
-            drivePower,
-            Constants.Drive.MAX_MOTOR_VELOCITY_TPS
+            drivePower
         )
     }
 
