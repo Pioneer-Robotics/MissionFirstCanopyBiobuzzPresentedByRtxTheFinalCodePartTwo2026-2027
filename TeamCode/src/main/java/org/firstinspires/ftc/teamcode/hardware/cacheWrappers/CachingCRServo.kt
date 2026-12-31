@@ -45,7 +45,7 @@ class CachingCRServo(val servo: CRServo) : CRServo {
                 }
             }
             CacheMode.PERCENT -> {
-                if (abs((power - lastPower) / lastPower) < perPowerCacheTol) {
+                if (abs((power - lastPower) / lastPower) > 0.01*perPowerCacheTol) {
                     servo.setPower(power)
                     lastPower = power
                 }

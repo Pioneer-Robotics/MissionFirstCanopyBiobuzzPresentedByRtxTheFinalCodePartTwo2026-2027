@@ -51,7 +51,7 @@ class CachingDcMotorEx(val motor: DcMotorEx) : DcMotorEx {
                 }
             }
             CacheMode.PERCENT -> {
-                if (abs((angularRate - lastVelocity) / lastVelocity) < perVelocityCacheTol) {
+                if (abs((angularRate - lastVelocity) / lastVelocity) > 0.01*perVelocityCacheTol) {
                     motor.setVelocity(angularRate)
                     lastVelocity = angularRate
                 }
@@ -72,7 +72,7 @@ class CachingDcMotorEx(val motor: DcMotorEx) : DcMotorEx {
                 }
             }
             CacheMode.PERCENT -> {
-                if (abs((angularRate - lastVelocity) / lastVelocity) < perVelocityCacheTol) {
+                if (abs((angularRate - lastVelocity) / lastVelocity) > 0.01*perVelocityCacheTol) {
                     motor.setVelocity(angularRate, unit)
                     lastVelocity = angularRate
                 }
@@ -227,7 +227,7 @@ class CachingDcMotorEx(val motor: DcMotorEx) : DcMotorEx {
                 }
             }
             CacheMode.PERCENT -> {
-                if (abs((power - lastPower) / lastPower) < perPowerCacheTol) {
+                if (abs((power - lastPower) / lastPower) > 0.01*perPowerCacheTol) {
                     motor.setPower(power)
                     lastPower = power
                 }

@@ -10,7 +10,6 @@ import org.firstinspires.ftc.teamcode.helpers.Toggle
 
 @TeleOp(name="Loop Time Test", group="calibration")
 class LoopTest : OpMode() {
-    lateinit var motor: DcMotorEx
     lateinit var cachingMotor: CachingDcMotorEx
     val reads
         get() = gamepad1.left_bumper
@@ -20,27 +19,35 @@ class LoopTest : OpMode() {
     val timer = ElapsedTime()
     val dash = FtcDashboard.getInstance()
 
-    val cachingToggle = Toggle(false)
-
     override fun init() {
-        motor = hardwareMap.get(DcMotorEx::class.java, "driveLF")
-        cachingMotor = CachingDcMotorEx(motor)
+        cachingMotor = CachingDcMotorEx(hardwareMap.get(DcMotorEx::class.java, "driveLF"))
+
+        cachingMotor.perVelocityCacheTol = 5.0
+        cachingMotor.absVelocityCacheTol = 0.05
     }
 
     override fun loop() {
 
-        cachingToggle.toggle(gamepad1.square)
+        if (gamepad1.squareWasPressed()) {
+            cachingMotor.cacheMode = when (cachingMotor.cacheMode) {
+                CachingDcMotorEx.CacheMode.OFF -> { CachingDcMotorEx.CacheMode.ABSOLUTE }
+                CachingDcMotorEx.CacheMode.ABSOLUTE -> { CachingDcMotorEx.CacheMode.PERCENT }
+                CachingDcMotorEx.CacheMode.PERCENT -> { CachingDcMotorEx.CacheMode.OFF }
+            }
+        }
 
         val startTime = timer.milliseconds()
-        if (reads) {
-            if (cachingToggle.state) cachingMotor.velocity else motor.velocity
-        }
-        if (writes) {
-            if (cachingToggle.state) cachingMotor.velocity = 0.0 else motor.velocity = 0.0
-        }
+
+        if (reads) { cachingMotor.velocity }
+        if (writes) { cachingMotor.velocity = gamepad1.left_trigger.toDouble() }
+
         val dt = timer.milliseconds() - startTime
 
-        dash.telemetry.addData("Caching", cachingToggle.state)
+        when (cachingMotor.cacheMode) {
+            CachingDcMotorEx.CacheMode.OFF -> { dash.telemetry.addData("Caching Mode", "OFF") }
+            CachingDcMotorEx.CacheMode.ABSOLUTE -> { dash.telemetry.addData("Caching Mode", "ABSOLUTE") }
+            CachingDcMotorEx.CacheMode.PERCENT -> { dash.telemetry.addData("Caching Mode", "PERCENT") }
+        }
         dash.telemetry.addData("Reading", reads)
         dash.telemetry.addData("Writing", writes)
         dash.telemetry.addData("dt", dt)

@@ -44,7 +44,7 @@ class CachingServo(val servo: Servo) : Servo {
                 }
             }
             CacheMode.PERCENT -> {
-                if (abs((position - lastPosition) / lastPosition) < perPositionCacheTol) {
+                if (abs((position - lastPosition) / lastPosition) > 0.01*perPositionCacheTol) {
                     servo.setPosition(position)
                     lastPosition = position
                 }
