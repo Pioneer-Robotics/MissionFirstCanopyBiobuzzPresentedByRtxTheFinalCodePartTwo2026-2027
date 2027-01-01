@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
 import org.firstinspires.ftc.teamcode.hardware.Camera
 import org.firstinspires.ftc.teamcode.hardware.DualFlywheel
 import org.firstinspires.ftc.teamcode.hardware.FlowerRamp
+import org.firstinspires.ftc.teamcode.hardware.HubCaches
 import org.firstinspires.ftc.teamcode.hardware.Intake
 import org.firstinspires.ftc.teamcode.hardware.LED
 import org.firstinspires.ftc.teamcode.hardware.ReleaseServo
@@ -41,6 +42,7 @@ class FarAuto : OpMode() {
     private val chrono = Chrono(false)
 
     // Hardware
+    private lateinit var hubCaches: HubCaches
     var led: LED? = null
     var turret: Turret? = null
     var flywheel: DualFlywheel? = null
@@ -132,6 +134,10 @@ class FarAuto : OpMode() {
     override fun init() {
         TransferData.reset()
         Scheduler.reset()
+
+        telemetry.msTransmissionInterval = PioneerConstants.Misc.TELEMETRY_INTERVAL_MS
+        hubCaches = HubCaches(hardwareMap)
+
         follower = Constants.create(hardwareMap)
         follower.setPose(start)
         follower.update()
@@ -157,6 +163,8 @@ class FarAuto : OpMode() {
     }
 
     override fun loop() {
+        hubCaches.clearReads()
+
         // Update subsystems
         chrono.update()
         led?.update(chrono.dt)

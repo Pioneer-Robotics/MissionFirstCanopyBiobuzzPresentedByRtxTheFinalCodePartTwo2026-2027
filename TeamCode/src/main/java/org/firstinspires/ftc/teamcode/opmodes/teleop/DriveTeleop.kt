@@ -27,8 +27,7 @@ class DriveTeleop : BaseOpMode(BotType.MECANUM_BOT) {
                 vy = direction.y,
                 omega = gamepad1.right_stick_x.toDouble()
             ),
-            drivePower,
-            Constants.Drive.MAX_MOTOR_VELOCITY_TPS
+            drivePower
         )
     }
 

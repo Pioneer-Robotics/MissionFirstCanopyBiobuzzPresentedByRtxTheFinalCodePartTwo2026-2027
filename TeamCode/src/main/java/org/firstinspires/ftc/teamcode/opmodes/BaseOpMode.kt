@@ -2,12 +2,15 @@ package org.firstinspires.ftc.teamcode.opmodes
 
 import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
-import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.util.ElapsedTime
+import kotlin.time.Duration
+import kotlin.time.DurationUnit
+import kotlin.time.measureTime
 import org.firstinspires.ftc.teamcode.Bot
 import org.firstinspires.ftc.teamcode.BotType
 import org.firstinspires.ftc.teamcode.Constants
+import org.firstinspires.ftc.teamcode.hardware.HubCaches
 import org.firstinspires.ftc.teamcode.helpers.FileLogger
 import org.firstinspires.ftc.teamcode.helpers.Pose
 import org.firstinspires.ftc.teamcode.helpers.TransferData
@@ -36,29 +39,18 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
     val elapsedTime: Double
         get() = runTimer.seconds()
 
-    val testTimer = ElapsedTime()
-    var startTime = 0.0
-    var hubReadTime = 0.0
-    var botUpdateTime = 0.0
-    var userLogicTime = 0.0
-    var telemetryTime = 0.0
-    var totalTime = 0.0
-
     var prevTime = 0.0
     var dt = 0.0
 
-    val allHubs: List<LynxModule> by lazy {
-        hardwareMap.getAll(LynxModule::class.java)
-    }
+    private lateinit var hubCaches: HubCaches
 
     final override fun init() {
-        for (hub in allHubs) {
-            hub.bulkCachingMode = LynxModule.BulkCachingMode.MANUAL
-        }
+        telemetry.msTransmissionInterval = Constants.Misc.TELEMETRY_INTERVAL_MS
+        hubCaches = HubCaches(hardwareMap)
         bot = Bot.fromType(botType, hardwareMap)
         bot.initAll() // Initialize bot hardware
         onInit() // Call user-defined init method
-        updateTelemetry()
+        telemetry.update()
 
         // Transfer data
         bot.allianceColor = TransferData.allianceColor
@@ -75,33 +67,25 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
     }
 
     final override fun loop() {
-        startTime = testTimer.milliseconds()
-        for (hub in allHubs) {
-            hub.clearBulkCache()
+        val total = measureTime {
+            hubCaches.clearReads()
+            recordTime("Bot Update") { bot.updateAll(dt) }
+            recordTime("User Logic") { onLoop() }
+            recordTime("Telemetry") { telemetry.update() }
         }
-        hubReadTime = testTimer.milliseconds()
-        // Update bot systems
-        bot.updateAll(dt)
-        botUpdateTime = testTimer.milliseconds()
-        // Call user-defined loop logic
-        onLoop()
-        userLogicTime = testTimer.milliseconds()
-        // Automatically handle telemetry updates
-        updateTelemetry()
-        telemetryTime = testTimer.milliseconds()
+        putTime("Total Loop", total)
+
+        dashboard.sendTelemetryPacket(telemetryPacket)
+        telemetryPacket = TelemetryPacket()
 
         val cur = runTimer.milliseconds()
         dt = cur - prevTime
         prevTime = cur
-        totalTime = testTimer.milliseconds()
-        val packet = TelemetryPacket()
-        packet.put("Total Loop Time (ms)", totalTime - startTime)
-        packet.put("Hub Read Time (ms)", hubReadTime - startTime)
-        packet.put("Bot Update Time (ms)", botUpdateTime - hubReadTime)
-        packet.put("User Logic Time (ms)", userLogicTime - botUpdateTime)
-        packet.put("Telemetry Time (ms)", telemetryTime - userLogicTime)
-        dashboard.sendTelemetryPacket(packet)
     }
+
+    protected fun recordTime(label: String, block: () -> Unit) = putTime(label, measureTime(block))
+
+    private fun putTime(label: String, time: Duration) = telemetryPacket.put("$label Time (ms)", time.toDouble(DurationUnit.MILLISECONDS))
 
     final override fun stop() {
         // Transfer data
@@ -125,12 +109,6 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
         if (verbose.ordinal >= Constants.Misc.VERBOSE_LEVEL.ordinal) {
             telemetry.addData(caption, value)
         }
-    }
-
-    private fun updateTelemetry() {
-        telemetry.update()
-//        dashboard.sendTelemetryPacket(telemetryPacket)
-//        telemetryPacket = TelemetryPacket() // Reset packet for next loop
     }
 
     // These functions are meant to be overridden in subclasses

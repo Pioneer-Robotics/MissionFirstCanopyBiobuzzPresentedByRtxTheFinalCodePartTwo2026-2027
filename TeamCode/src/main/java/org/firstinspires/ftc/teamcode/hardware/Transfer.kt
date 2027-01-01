@@ -16,12 +16,12 @@ class Transfer(
         motor = hardwareMap.get(DcMotorEx::class.java, motorName)
 
         motor.direction = DcMotorSimple.Direction.FORWARD
-        motor.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
+        motor.enableVelocityControl(Constants.Transfer.MAX_VELOCITY_TPS)
         motor.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
     }
 
     fun setPower(power: Double) {
-        motor.velocity = power * 2600
+        motor.power = power
     }
 
     fun getPower(): Double = motor.power

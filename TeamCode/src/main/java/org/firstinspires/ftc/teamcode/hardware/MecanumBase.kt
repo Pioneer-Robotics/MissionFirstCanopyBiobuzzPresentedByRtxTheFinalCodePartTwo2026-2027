@@ -36,7 +36,7 @@ class MecanumBase(
 
     private fun DcMotorEx.configureMotor(direction: DcMotorSimple.Direction) {
         mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
-        mode = DcMotor.RunMode.RUN_USING_ENCODER
+        enableVelocityControl(Constants.Drive.MAX_MOTOR_VELOCITY_TPS)
         zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
         this.direction = direction
     }
@@ -71,15 +71,14 @@ class MecanumBase(
      */
     fun setDrivePower(
         pose: Pose,
-        power: Double,
-        maxMotorVelocityTps: Double
+        power: Double
     ) {
         val motorPowers = calculateMotorPowers(pose)
         val maxPower = motorPowers.maxOf { abs(it) }.coerceAtLeast(1.0)
         val scale = power / maxPower
 
         motors.values.forEachIndexed { index, motor ->
-            motor.velocity = motorPowers[index] * scale * maxMotorVelocityTps
+            motor.power = motorPowers[index] * scale
         }
     }
 

@@ -174,6 +174,8 @@ object Constants {
         const val SHOOT_POWER = 0.75
         const val REVERSE_POWER = -1.0
 
+        const val MAX_VELOCITY_TPS = 2600.0
+
         const val BREAK_BEAM_TIME_MS = 500.0
     }
 
@@ -184,6 +186,7 @@ object Constants {
 
     object Misc {
         val VERBOSE_LEVEL = Verbose.DEBUG
+        const val TELEMETRY_INTERVAL_MS = 500
         val RESET_POSE_BL = Points.BOTTOM_LEFT_REACHABLE
         val RESET_POSE_BR = Points.BOTTOM_RIGHT_REACHABLE
         val RESET_POSE_TL = Points.TOP_LEFT_REACHABLE
