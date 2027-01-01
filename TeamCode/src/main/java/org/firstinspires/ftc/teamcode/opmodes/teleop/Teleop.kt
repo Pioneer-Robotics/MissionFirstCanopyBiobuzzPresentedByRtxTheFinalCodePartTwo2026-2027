@@ -77,24 +77,29 @@ class Teleop : BaseOpMode(BotType.COMP_BOT) {
     }
 
     override fun onLoop() {
-        updateDrivePower()
-        updateFieldCentric()
-        drive()
+        recordTime("User: Drive") {
+            updateDrivePower()
+            updateFieldCentric()
+            drive()
+        }
         updateAutoStop()
-        handleIntake()
-        handleTransfer()
-        handleResetOdo()
-        handleFlowerRamp()
-        updateFlywheelToggles()
-        handleFlywheel()
-        updateTurretToggle()
-        handleTurret()
-        handleShoot()
-        handleLED()
-
-        // Add telemetry data
-        handleTelemetry()
-        handleDashboard()
+        recordTime("User: Intake") { handleIntake() }
+        recordTime("User: Transfer") { handleTransfer() }
+        recordTime("User: Reset Odo") { handleResetOdo() }
+        recordTime("User: Flower Ramp") { handleFlowerRamp() }
+        recordTime("User: Flywheel") {
+            updateFlywheelToggles()
+            handleFlywheel()
+        }
+        recordTime("User: Turret") {
+            updateTurretToggle()
+            handleTurret()
+        }
+        recordTime("User: Shoot") { handleShoot() }
+        recordTime("User: LED") { handleLED() }
+        recordTime("User: Telemetry Data") { handleTelemetry() }
+        recordTime("User: File Log") { handleFileLog() }
+        recordTime("User: Dashboard") { handleDashboard() }
     }
 
     private fun drive() {
@@ -320,7 +325,9 @@ class Teleop : BaseOpMode(BotType.COMP_BOT) {
         addTelemetryData("Current Draw (mA)", bot.hubPower?.getCurrentDraw(), Verbose.INFO)
         addTelemetryData("Charged Used (mAh)", bot.hubPower?.getChargeUsed(), Verbose.INFO)
         addTelemetryData("Average Current Draw (mA)", bot.hubPower?.getAverageCurrent(), Verbose.DEBUG)
+    }
 
+    private fun handleFileLog() {
         FileLogger.info("Acceleration Y", "${bot.pinpoint?.pose?.ay}")
         FileLogger.info("Acceleration X", "${bot.pinpoint?.pose?.ax}")
         FileLogger.info("Acceleration R", "${bot.pinpoint?.pose?.alpha}")

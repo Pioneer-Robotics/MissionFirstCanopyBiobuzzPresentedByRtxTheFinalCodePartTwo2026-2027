@@ -83,7 +83,7 @@ abstract class BaseOpMode(val botType: BotType) : OpMode() {
         prevTime = cur
     }
 
-    private inline fun recordTime(label: String, block: () -> Unit) = putTime(label, measureTime(block))
+    protected fun recordTime(label: String, block: () -> Unit) = putTime(label, measureTime(block))
 
     private fun putTime(label: String, time: Duration) = telemetryPacket.put("$label Time (ms)", time.toDouble(DurationUnit.MILLISECONDS))
 
