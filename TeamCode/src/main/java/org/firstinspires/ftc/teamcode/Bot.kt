@@ -89,7 +89,6 @@ class Bot private constructor(
                     .add(Pinpoint(hardwareMap))
                     .add(LED(hardwareMap))
                     .add(Camera(hardwareMap, processors = arrayOf(AprilTag().processor)))
-                    .add(BatteryMonitor(hardwareMap))
                     .add(Turret(hardwareMap))
                     .add(DualFlywheel(hardwareMap))
                     .add(Intake(hardwareMap))
@@ -97,7 +96,6 @@ class Bot private constructor(
                     .add(ReleaseServo(hardwareMap))
                     .add(FlowerRamp(hardwareMap))
                     .add(BreakBeamPair(hardwareMap))
-                    .add(HubPower(hardwareMap))
                     .build()
             BotType.CUSTOM -> throw IllegalArgumentException("Use Bot.builder() to create a custom bot")
         }

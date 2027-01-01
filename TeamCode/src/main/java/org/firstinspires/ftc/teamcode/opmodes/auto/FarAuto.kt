@@ -14,6 +14,7 @@ import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
+import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.Constants as PioneerConstants
@@ -35,6 +36,10 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
 
 @Autonomous(name = "Far Auto", group = "Autonomous")
 class FarAuto : OpMode() {
+
+    val allHubs: List<LynxModule> by lazy {
+        hardwareMap.getAll(LynxModule::class.java)
+    }
 
     private lateinit var follower: Follower
     private val poseFactory = PoseFactory.degrees()
@@ -130,6 +135,10 @@ class FarAuto : OpMode() {
     )
 
     override fun init() {
+        for (hub in allHubs) {
+            hub.bulkCachingMode = LynxModule.BulkCachingMode.MANUAL
+        }
+
         TransferData.reset()
         Scheduler.reset()
         follower = Constants.create(hardwareMap)
@@ -157,6 +166,10 @@ class FarAuto : OpMode() {
     }
 
     override fun loop() {
+        for (hub in allHubs) {
+            hub.clearBulkCache()
+        }
+
         // Update subsystems
         chrono.update()
         led?.update(chrono.dt)

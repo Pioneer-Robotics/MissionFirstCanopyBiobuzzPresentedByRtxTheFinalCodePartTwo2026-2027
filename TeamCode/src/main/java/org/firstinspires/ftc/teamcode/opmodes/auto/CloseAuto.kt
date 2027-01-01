@@ -12,6 +12,7 @@ import com.pedropathing.ivy.commands.Commands.waitMs
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
 import com.pedropathing.paths.Path
+import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.util.ElapsedTime
@@ -36,6 +37,10 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
 
 @Autonomous(name = "Close Auto", group = "Autonomous")
 class CloseAuto : OpMode() {
+
+    val allHubs: List<LynxModule> by lazy {
+        hardwareMap.getAll(LynxModule::class.java)
+    }
 
     private lateinit var follower: Follower
     private val poseFactory = PoseFactory.degrees()
@@ -111,6 +116,10 @@ class CloseAuto : OpMode() {
     )
 
     override fun init() {
+        for (hub in allHubs) {
+            hub.bulkCachingMode = LynxModule.BulkCachingMode.MANUAL
+        }
+
         Scheduler.reset()
         TransferData.reset()
 
@@ -139,6 +148,10 @@ class CloseAuto : OpMode() {
     }
 
     override fun loop() {
+        for (hub in allHubs) {
+            hub.clearBulkCache()
+        }
+
         // Update subsystems
         chrono.update()
         led?.update(chrono.dt)
